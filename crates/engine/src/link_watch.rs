@@ -70,7 +70,7 @@ pub(crate) fn ended_without_stamps(scan: &LinkScan, read_ended: impl FnOnce(&Ato
 /// The stamp of the linked file stored as `path` in the document saved at `doc_path`; `None` when
 /// there is no file, its path isn't followed ([`crate::cmd::fileio::document_path`]) or
 /// automation may not read it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn stamp(path: &str, doc_path: Option<&str>) -> Option<Stamp> {
     let path = crate::cmd::fileio::document_path(path, doc_path).ok()?;
     let meta = crate::cmd::fileio::file_metadata(&path)?;
@@ -78,7 +78,7 @@ fn stamp(path: &str, doc_path: Option<&str>) -> Option<Stamp> {
     Some((meta.len(), modified.as_nanos()))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn stamp(_: &str, _: Option<&str>) -> Option<Stamp> {
     None
 }
@@ -124,7 +124,7 @@ impl Session {
     /// Start stamping the active document's linked files on a worker thread, unless a look is
     /// still running, a script is running (or the build has no files to look at: the web app).
     pub fn start_link_scan(&mut self) {
-        if self.link_scan.is_some() || self.script_key.is_some() || cfg!(target_arch = "wasm32") {
+        if self.link_scan.is_some() || self.script_key.is_some() || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return;
         }
         let Some(st) = self.active() else { return };

@@ -60,13 +60,13 @@ pub(crate) use face::{MAX_LIVE_INSTANCES, MAX_OUTLINE_VISITS, outline_glyphs_rea
 pub(crate) use glyph_pen::FlipPen;
 pub use gsub::{GlyphCategory, GlyphCategoryKind, GlyphOrigin, JoiningPosition, Substitution, SubstitutionKind};
 pub use installed::{InstalledFace, UnloadedFile};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use names::SysFallback;
 #[cfg(test)]
 pub use names::THAI_FAMILIES;
 #[cfg(test)]
 use names::{native_family_name, norm, pick_native_label};
-#[cfg(all(not(target_arch = "wasm32"), test))]
+#[cfg(all(not(all(target_arch = "wasm32", target_os = "unknown")), test))]
 pub(crate) use scan::file_face_names_within;
 #[cfg(test)]
 use scan::{MAX_FACES, enumerate_faces};
@@ -111,7 +111,7 @@ pub struct FontDb {
     canonical_cache: Mutex<CanonicalNames>,
     /// Families (lowercased) whose installed files were all loaded to find other versions of their
     /// faces (see [`FontDb::versions`]); a rescan forgets them.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     version_scanned: RwLock<std::collections::HashSet<String>>,
     /// [`FontDb::family_list`] with the catalog's family list it was built from, built on demand
     /// and dropped when fonts are added or rescanned.
@@ -121,7 +121,7 @@ pub struct FontDb {
     /// This database's [`FontDb::id`].
     id: u64,
     /// System fallback state: characters no system font covers.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     sys: Mutex<SysFallback>,
     /// Faces instanced at the axis settings of type's Variable Font sliders ([`FontDb::instance`]).
     instances: Mutex<Instances>,
@@ -178,7 +178,7 @@ mod alias_tests {
         font
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_file_search_for_uncovered_characters_stops_at_its_budget() {
         let db = FontDb::with_font_dirs(vec![]);
@@ -193,7 +193,7 @@ mod alias_tests {
 
     /// The file search for a character no loaded font covers skips font files over 40 MiB
     /// without reading them, and loads the same font at its own length.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn the_file_search_skips_font_files_over_40_mib() {
         use crate::{FileFontInfo, FileGlyph, build_file_font};
@@ -325,7 +325,7 @@ mod alias_tests {
     /// A PDF names a font by PostScript name; when it isn't installed the importer splits the name
     /// (`Honoka-Mincho` → Honoka, Mincho). Once a font of that PostScript name is installed, under
     /// a family name of its own (ほのか明朝), the split pair finds it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_family_and_style_split_from_a_postscript_name_find_its_face() {
         // An installed face whose family name shares nothing with its PostScript name: Source

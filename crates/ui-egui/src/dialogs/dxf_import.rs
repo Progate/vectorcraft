@@ -1139,7 +1139,7 @@ mod tests {
     }
 
     /// craft-dwg reads and writes DWG everywhere but wasm32 and FreeBSD on aarch64.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwg_drawing_opens_and_places_through_the_dialog() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1159,7 +1159,7 @@ mod tests {
 
     /// Where files the user opens and places are read off the UI thread, a DWG drawing is converted
     /// on a job: its dialog opens once the conversion is done, not while File › Open or Place runs.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwg_drawing_is_converted_off_the_ui_thread_before_its_dialog_opens() {
         let converted = finish_conversions;
@@ -1205,7 +1205,7 @@ mod tests {
 
     /// A `.dwt` template and a `.dws` standards file are DWG drawings: they are converted off the UI
     /// thread and go through the dialog as a `.dwg` does, and the template opens untitled.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwt_template_and_a_dws_file_open_and_place_as_dwg_drawings() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1245,7 +1245,7 @@ mod tests {
 
     /// Waits for the DWG conversions under way to finish, then lets [`crate::opening::poll`] hand
     /// them on.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     fn finish_conversions(app: &mut VectorcraftApp) {
         for c in &mut app.opening.converting {
             let (tx, done) = std::sync::mpsc::channel();
@@ -1258,7 +1258,7 @@ mod tests {
     }
 
     /// `plan.dwg`, the [`drawing`] as a DWG file in a folder of `test`'s own → its path.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     fn dwg_file(test: &str) -> (crate::tests_folder::Folder, String) {
         let dwg = craft_dwg::dxf_to_dwg_as(&drawing(), "AC1018").unwrap();
         let dir = crate::tests_folder::Folder::new(test);
@@ -1270,7 +1270,7 @@ mod tests {
 
     /// While a DWG drawing is converted the idle window keeps coming back to look, so its dialog
     /// opens when the conversion is done without other input.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn the_idle_window_opens_the_dialog_when_the_conversion_is_done() {
         fn frame(app: &mut VectorcraftApp, ctx: &egui::Context, time: f64) -> std::time::Duration {
@@ -1305,7 +1305,7 @@ mod tests {
 
     /// The progress window shows a DWG drawing being converted: Cancel drops it, so its dialog
     /// never opens, and Continue in Background leaves it converting in the status bar only.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwg_conversion_can_be_cancelled_or_continued_in_the_background() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1336,7 +1336,7 @@ mod tests {
     }
 
     /// File › Open of a DWG drawing being converted for Place converts it for opening too.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwg_drawing_being_placed_can_also_be_opened() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1354,7 +1354,7 @@ mod tests {
 
     /// A DWG drawing placed through its dialog is the drawing the dialog previewed: a file written
     /// over it on disk while the dialog is open is not placed.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn ok_places_the_drawing_the_dialog_previewed() {
         fn placed_size(app: &mut VectorcraftApp) -> (f64, f64) {
@@ -1404,7 +1404,7 @@ mod tests {
 
     /// A DWG drawing converted off the UI thread and placed keeps its conversion until the place
     /// read off the UI thread is done.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwg_conversion_is_kept_for_the_pending_read() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1429,7 +1429,7 @@ mod tests {
     /// becomes the active one again, on the layer that was current when Place started and, with
     /// `replace`, in place of the object selected then; it is not placed when that document was
     /// closed or reverted meanwhile, and the status bar says why.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwg_drawing_placed_while_converted_goes_in_its_own_document() {
         fn undo_steps(app: &VectorcraftApp, uid: u64) -> usize {
@@ -1564,7 +1564,7 @@ mod tests {
     }
 
     /// Switching documents while the import dialog is open leaves both documents unchanged.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_dwg_drawing_cannot_be_placed_after_switching_documents_in_its_dialog() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1671,7 +1671,7 @@ mod tests {
 
     /// Without threads the preview imports on the UI thread, keeps the referenced DWG conversion for
     /// OK, and shows the file it read for a reference that was not found.
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn a_preview_on_the_ui_thread_keeps_conversions_and_shows_the_files_it_read() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1722,7 +1722,7 @@ mod tests {
         });
     }
 
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn referenced_drawings_are_imported_on_the_preview_job() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -1756,7 +1756,7 @@ mod tests {
         });
     }
 
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn ok_keeps_the_preview_jobs_referenced_conversions() {
         vectorcraft_engine::dwg::allow_in_process();
@@ -2120,7 +2120,7 @@ mod tests {
         });
     }
 
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     #[test]
     fn ok_waits_for_the_matching_preview_jobs_referenced_conversions() {
         vectorcraft_engine::dwg::allow_in_process();

@@ -240,14 +240,14 @@ impl RecoveryStore for MemoryStore {
 
 /// A folder of files (desktop): an area is a sub-folder whose `.lock` file its app keeps locked
 /// while it runs. Created when the first copy is written.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct FolderStore(std::path::PathBuf);
 
 /// The lock file of a [`FolderStore`] area.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const LOCK_FILE: &str = ".lock";
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl FolderStore {
     pub fn new(folder: impl Into<std::path::PathBuf>) -> Self {
         Self(folder.into())
@@ -457,7 +457,7 @@ impl FolderStore {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl RecoveryStore for FolderStore {
     fn list(&self) -> std::result::Result<Vec<String>, String> {
         let mut out = vec![];
@@ -593,11 +593,11 @@ pub fn store(s: &Session) -> Option<Arc<dyn RecoveryStore>> {
     if let Some(st) = &s.recovery.store {
         return Some(st.clone());
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         folder(s).map(|(f, _)| Arc::new(FolderStore::new(f)) as Arc<dyn RecoveryStore>)
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     None
 }
 
@@ -605,7 +605,7 @@ pub fn store(s: &Session) -> Option<Arc<dyn RecoveryStore>> {
 /// the folder the app sets). `None` when they go to a store the host installed (browser storage)
 /// or nowhere.
 pub fn folder(s: &Session) -> Option<(String, bool)> {
-    if s.recovery.store.is_some() || cfg!(target_arch = "wasm32") {
+    if s.recovery.store.is_some() || cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return None;
     }
     match s.prefs.recovery_folder.trim() {

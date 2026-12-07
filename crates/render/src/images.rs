@@ -27,26 +27,26 @@ use crate::ink::Ink;
 pub const IMAGE_CACHE_MAX: usize = 1 << 30;
 
 /// The default budget on the web (a tab's memory is tight).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn default_budget() -> usize {
     256 << 20
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn default_budget() -> usize {
     budget_for_reading(physical_memory())
 }
 
 /// The default budget for a reading of the installed memory: [`IMAGE_CACHE_MAX`] when `memory` is
 /// `None` or 0, otherwise [`budget_for`] it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn budget_for_reading(memory: Option<u64>) -> usize {
     memory.filter(|&m| m > 0).map_or(IMAGE_CACHE_MAX, budget_for)
 }
 
 /// The default budget on a machine with `memory` bytes installed: a quarter of it, and at most a
 /// quarter of the address space (on 32-bit builds).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn budget_for(memory: u64) -> usize {
     usize::try_from(memory / 4).unwrap_or(usize::MAX).min(usize::MAX / 4)
 }
@@ -54,9 +54,9 @@ fn budget_for(memory: u64) -> usize {
 /// Installed memory in bytes, `None` where it isn't known (the web, other systems). Other crates
 /// size their own budgets from it.
 pub fn installed_memory() -> Option<u64> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     return None;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     physical_memory()
 }
 
@@ -655,7 +655,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn images_past_the_budget_drop_the_least_recently_used() {
         // 16 MiB installed (16 GiB scaled down): a 4 MiB budget, room for four 512 × 512 images.
         let mut s = ImageStore::new(budget_for_reading(Some(16 << 20)));
@@ -671,7 +671,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn an_image_larger_than_the_budget_is_kept_only_while_drawn() {
         // 16 MiB installed: a 4 MiB budget. A 1,100 × 1,000 image takes 4.2 MiB.
         let budget = budget_for_reading(Some(16 << 20));
@@ -696,7 +696,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn two_images_of_a_tenth_of_memory_each_stay_cached() {
         // 16 MiB installed (16 GiB scaled down): two images of 1,600 KiB (640 × 640 pixels) take
         // about a fifth of it.

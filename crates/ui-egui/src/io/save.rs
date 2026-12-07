@@ -3,14 +3,14 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex, PoisonError};
 
 // The save panel's flow is the desktop's (craft-dialogs is native only); the web downloads.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft::dialogs::save::{SAVE_IN_PROGRESS, SaveDocument, SaveFlow, SaveStep, SaveTarget, is_mail_temp_copy};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft::host::Files;
 use craft::host::{FileFilter, PickRequest, Picked, Wake};
 use craft::platform::watch::FileWatch;
 use craft::ui::dialog::DialogId;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use craft::ui::dialog::{DialogResult, PromptChoice, StandardPrompt};
 use vectorcraft_engine::file_access::ScopeHandle;
 
@@ -23,11 +23,11 @@ use super::{
 use crate::file_asks::{self, Owner};
 
 /// What runs once a save is written, failed or cancelled.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) type Done = Box<dyn FnOnce(&mut VectorcraftApp, Result<Value, String>)>;
 
 /// What [`pump`] needs to go on with a document's save once its flow answers.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct SaveDone {
     mode: SaveMode,
     params: Value,
@@ -49,7 +49,7 @@ struct SaveDone {
 
 /// A save whose flow compares its document's file with the version the document came from
 /// (the watcher's digest of the bytes the app last read or wrote) before it writes or asks.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Checking {
     path: PathBuf,
     /// How many wakes the watcher had given when the comparison started.
@@ -76,13 +76,13 @@ impl Waker {
         self.woke.notify_all();
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn count(&self) -> u64 {
         *self.wakes.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Waits until more than `count` wakes have been given.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     fn wait_past(&self, count: u64) {
         let mut wakes = self.wakes.lock().unwrap_or_else(PoisonError::into_inner);
         while *wakes <= count {
@@ -93,36 +93,36 @@ impl Waker {
 
 /// The saves of the app: one [`SaveFlow`] per document, and what the flows need to ask and write.
 pub(crate) struct Saves {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     flows: HashMap<u64, SaveFlow<u64>>,
     /// The version of each document's file the app last read or wrote, with the digest of its bytes.
     pub(crate) watch: FileWatch<u64>,
     /// What the watcher wakes when a save's comparison answers.
     waker: Arc<Waker>,
     /// The saves whose flow compares their document's file before it writes or asks.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     checks: HashMap<u64, Checking>,
     /// The steps the flows gave once a test waited for their comparisons, for the next [`pump`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     ready: HashMap<u64, SaveStep<u64>>,
     /// A comparison's save waited in the last pass for a dialog, a file picker or a gesture in
     /// another document: [`after_ui`] asks for a frame once it no longer has to.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     held: bool,
     /// Tests: when set, the next save in place whose comparison's thread answered before the flow's
     /// start returned waits in `ready` for the next pass, as one whose thread answers after the
     /// start returned, so the test sees the save pending whichever comes first. Each save in place
     /// clears it.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     pub(crate) hold_answers: bool,
     /// Tests: the saves whose comparison [`hold_answers`](Self::hold_answers) kept.
-    #[cfg(all(test, not(target_arch = "wasm32")))]
+    #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     answered_at_start: std::collections::HashSet<u64>,
     /// The files written beside each document's file, which its next save replaces.
     pub(crate) written_beside: HashMap<u64, Vec<String>>,
     /// The files the OK of the replace question allows the save it runs again to replace.
     pub(crate) replace_files_ok: Vec<String>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     done: HashMap<u64, SaveDone>,
 }
 
@@ -132,23 +132,23 @@ impl Saves {
         let waker = Arc::new(Waker { ui: Mutex::new(None), then: wake, wakes: Mutex::new(0), woke: Condvar::new() });
         let watched = Arc::clone(&waker);
         Self {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             flows: HashMap::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             checks: HashMap::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             ready: HashMap::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             held: false,
-            #[cfg(all(test, not(target_arch = "wasm32")))]
+            #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
             hold_answers: false,
-            #[cfg(all(test, not(target_arch = "wasm32")))]
+            #[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
             answered_at_start: std::collections::HashSet::new(),
             watch: FileWatch::new(Wake::new(move || watched.wake())),
             waker,
             written_beside: HashMap::new(),
             replace_files_ok: Vec::new(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             done: HashMap::new(),
         }
     }
@@ -159,7 +159,7 @@ impl Saves {
     }
 
     /// Stops tracking document `uid`'s file (the document closed).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn forget(&mut self, uid: u64) {
         self.watch.forget(&uid);
         self.checks.remove(&uid);
@@ -168,7 +168,7 @@ impl Saves {
 
     /// Starts document `uid`'s save on its flow; the watcher's comparison wakes `ui` when it
     /// answers. Also the wakes given before the flow started, for [`checking`](Self::checking).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn start(&mut self, files: &dyn Files, document: SaveDocument<u64>, target: SaveTarget, ui: Option<egui::Context>) -> (SaveStep<u64>, u64) {
         *self.waker.ui.lock().unwrap_or_else(PoisonError::into_inner) = ui;
         let wakes = self.waker.count();
@@ -178,13 +178,13 @@ impl Saves {
 
     /// Document `uid`'s flow compares its file at `path` before it writes or asks; `wakes` were
     /// given before the comparison started.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn checking(&mut self, uid: u64, path: PathBuf, wakes: u64) {
         self.checks.insert(uid, Checking { path, wakes });
     }
 
     /// Frees the document's flow after a write that wrote nothing.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn release(&mut self, uid: u64) {
         if let Some(flow) = self.flows.get_mut(&uid) {
             flow.failed(&uid);
@@ -193,7 +193,7 @@ impl Saves {
 }
 
 /// Whether file comparisons need another frame to collect their answers.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn checks_pending(app: &VectorcraftApp) -> bool {
     // A save waiting for a dialog or a gesture goes on in the frame after the one that ends it ([`after_ui`]).
     app.saves.checks.keys().any(|uid| !held(app, *uid))
@@ -203,7 +203,7 @@ pub(crate) fn checks_pending(app: &VectorcraftApp) -> bool {
 /// yet committed, which the save would write (typing in progress is saved, as by any Save), or
 /// writing it activates its document, which would put it under an open dialog or file picker of
 /// another document, cancel a drag in progress in the active one, or fail while a script runs.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn held(app: &VectorcraftApp, uid: u64) -> bool {
     if app.session.documents().iter().any(|d| d.uid == uid && d.interaction.as_ref().is_some_and(|it| it.label != "Typing")) {
         return true;
@@ -218,20 +218,20 @@ fn held(app: &VectorcraftApp, uid: u64) -> bool {
 }
 
 /// Whether document `uid`'s save waits for the comparison of its file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn checking(app: &VectorcraftApp, uid: u64) -> bool {
     app.saves.checks.contains_key(&uid)
 }
 
 /// The web has no file comparisons.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn checking(_: &VectorcraftApp, _: u64) -> bool {
     false
 }
 
 /// Asks for one frame when a save waited in the last pass and this pass's UI closed what it
 /// waited for: the dialog pumps and the canvas run after [`pump`], so nothing else would.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn after_ui(app: &mut VectorcraftApp, ctx: &egui::Context) {
     if app.saves.held && app.saves.checks.keys().any(|uid| !held(app, *uid)) {
         app.saves.held = false;
@@ -240,17 +240,17 @@ pub(crate) fn after_ui(app: &mut VectorcraftApp, ctx: &egui::Context) {
 }
 
 /// The web has no saves that wait.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn after_ui(_: &mut VectorcraftApp, _: &egui::Context) {}
 
 /// The web has no file comparisons to collect.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn checks_pending(_: &VectorcraftApp) -> bool {
     false
 }
 
 /// Calls the `then` of the document's save, once.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn terminate(app: &mut VectorcraftApp, uid: u64, r: Result<Value, String>) {
     if let Some(then) = app.saves.done.remove(&uid).and_then(|d| d.then) {
         then(app, r);
@@ -260,7 +260,7 @@ fn terminate(app: &mut VectorcraftApp, uid: u64, r: Result<Value, String>) {
 /// A save's end: the flow is free again (and the watcher knows the new version of a file the
 /// document took, when the save's file-access `scope` may read it), and the caller that waits for
 /// it is told, unless a question or a fallback picker goes on with it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn finish(app: &mut VectorcraftApp, uid: u64, retargets: bool, scope: ScopeHandle, out: &Result<Value, String>) {
     let written = out.as_ref().ok().filter(|v| v.get("cancelled").is_none() && v.get("pending").is_none());
     let flow = app.saves.flows.entry(uid).or_default();
@@ -300,7 +300,7 @@ pub(crate) fn allow_replacing(app: &mut VectorcraftApp, files: &[String]) {
 /// Takes what the flows and their questions have answered since the last pass: the comparison of
 /// a document's file, the pick, the changed-on-disk question's answer. A save whose document
 /// closed is cancelled and forgotten. Closed documents' digest state is dropped on every pass.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn pump(app: &mut VectorcraftApp, _ctx: &egui::Context) {
     let busy: Vec<u64> = app.saves.flows.iter().filter(|(_, f)| f.is_busy()).map(|(uid, _)| *uid).collect();
     for uid in busy {
@@ -320,7 +320,7 @@ pub(crate) fn pump(app: &mut VectorcraftApp, _ctx: &egui::Context) {
 /// Goes on with document `uid`'s save once its flow has a step: the comparison's answer (an
 /// unchanged file is written over, and a changed one is asked about), the pick or the question's
 /// answer. With `hold`, a save whose comparison would write while [`held`] waits for a later pass.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn advance(app: &mut VectorcraftApp, uid: u64, hold: bool) {
     // Writing activates the save's document: while a dialog or file picker of another document is
     // open, a drag goes on in it, or a script runs, the comparison's answer stays for a later pass.
@@ -352,7 +352,7 @@ fn advance(app: &mut VectorcraftApp, uid: u64, hold: bool) {
 }
 
 /// Waits for every save's file comparison and goes on with those saves.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn wait_for_checks(app: &mut VectorcraftApp) {
     wait_for_answers(app);
     let ready: Vec<u64> = app.saves.ready.keys().copied().collect();
@@ -365,7 +365,7 @@ pub(crate) fn wait_for_checks(app: &mut VectorcraftApp) {
 
 /// Waits for every save's file comparison to answer and its thread to wake the window, leaving
 /// each answer for the next [`pump`].
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn wait_for_answers(app: &mut VectorcraftApp) {
     let checking: Vec<(u64, u64)> = app.saves.checks.iter().map(|(uid, c)| (*uid, c.wakes)).collect();
     for (uid, wakes) in checking {
@@ -387,17 +387,17 @@ pub(crate) fn wait_for_answers(app: &mut VectorcraftApp) {
 
 /// Waits for the digest of the active document's file, the version it was opened or last saved
 /// as: `Some` when one was taken.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) fn wait_for_contents(app: &VectorcraftApp) -> Option<()> {
     let document = app.session.active()?;
     app.saves.watch.wait_for_digest(&document.uid).then_some(())
 }
 
 /// The web has no save flows: nothing answers between passes.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn pump(_: &mut VectorcraftApp, _: &egui::Context) {}
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The step the document's flow has reached since the last pass: its question's answer, else its
 /// pick or its comparison's answer.
 fn next_step(app: &mut VectorcraftApp, uid: u64) -> Option<SaveStep<u64>> {
@@ -431,14 +431,14 @@ fn next_step(app: &mut VectorcraftApp, uid: u64) -> Option<SaveStep<u64>> {
     Some(step)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Runs `step` of the document `uid`'s save; a failure frees the flow and tells the caller.
 fn run_step(app: &mut VectorcraftApp, uid: u64, step: SaveStep<u64>) -> Result<Value, String> {
     let r = proceed(app, step);
     settle(app, uid, r)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The result `r` of a step of document `uid`'s save; a failure frees the flow and tells the caller.
 fn settle(app: &mut VectorcraftApp, uid: u64, r: Result<Value, String>) -> Result<Value, String> {
     if r.is_err() {
@@ -448,7 +448,7 @@ fn settle(app: &mut VectorcraftApp, uid: u64, r: Result<Value, String>) -> Resul
     r
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The changed-on-disk question about document `key`'s file at `path`.
 fn ask_changed_on_disk(app: &mut VectorcraftApp, key: u64, path: &Path) -> Result<Value, String> {
     let name = fileio::file_name(&path.to_string_lossy());
@@ -460,7 +460,7 @@ fn ask_changed_on_disk(app: &mut VectorcraftApp, key: u64, path: &Path) -> Resul
     Ok(json!({ "pending": "changedOnDisk" }))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn proceed(app: &mut VectorcraftApp, step: SaveStep<u64>) -> Result<Value, String> {
     match step {
         SaveStep::Picking => Ok(json!({ "pending": "fileDialog" })),
@@ -477,7 +477,7 @@ fn proceed(app: &mut VectorcraftApp, step: SaveStep<u64>) -> Result<Value, Strin
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The flow's `Write` step for document `uid`: its own file written as it is, or a picked path
 /// made into the file the picked type names, asking before it replaces a file the panel did not
 /// ask about.
@@ -509,7 +509,7 @@ fn write_step(app: &mut VectorcraftApp, uid: u64, path: &str, target: SaveTarget
     replaces_unasked(app, &answered, &path, move |app, path| finish_picked(app, mode, &params, ask, &path, retrying))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The save panel again for the active document's save (`mode`, `params`), in the folder the last
 /// answer was in and suggesting `name` in the format its extension names, as a new flow with the
 /// same options question (`ask_options`) and `target`. A read-only retry (`retrying`) that changes
@@ -538,7 +538,7 @@ fn ask_again(
     start_flow(app, &first, Start { mode, params: &q, ask_options, target, retry: None, name, directory, retrying })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// What [`start_flow`] needs besides the plan.
 struct Start<'a> {
     mode: SaveMode,
@@ -551,13 +551,13 @@ struct Start<'a> {
     retrying: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Whether file-access `scope` may read the file at `path`.
 fn may_read(scope: ScopeHandle, path: &Path) -> bool {
     scope.run(|| vectorcraft_engine::file_access::check_read(&path.to_string_lossy()).is_ok())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// When the save's file-access scope may not read the document's file at `path`, bytes whose length
 /// differs from the file's: the flow's changed-on-disk check then asks about a changed file without
 /// reading it. `None` when the scope may read it.
@@ -569,7 +569,7 @@ fn unreadable_baseline(path: &Path) -> Option<Arc<Vec<u8>>> {
     Some(Arc::new(if has_bytes { Vec::new() } else { vec![0] }))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Starts the active document's save on its flow: the picker, or the changed-on-disk check of
 /// its own file, then the write.
 fn start_flow(app: &mut VectorcraftApp, first: &SavePlan, s: Start<'_>) -> Result<Value, String> {
@@ -1042,7 +1042,7 @@ pub(crate) fn save_current(app: &mut VectorcraftApp, p: &Value) -> Result<Value,
 }
 
 /// The same entry with a resolved Documents folder (also permits deterministic host-free tests).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn save_current_in(app: &mut VectorcraftApp, p: &Value, folder: Option<String>) -> Result<Value, String> {
     remember_view(app);
     let first = plan(app, SaveMode::Save, &acknowledged(p))?;
@@ -1075,7 +1075,7 @@ pub(super) fn save_current_in(app: &mut VectorcraftApp, p: &Value, folder: Optio
 }
 
 /// The web has no save panel to fall back on: Save downloads as [`save`] does.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn save_current_in(app: &mut VectorcraftApp, p: &Value, _folder: Option<String>) -> Result<Value, String> {
     save(app, SaveMode::Save, p, true)
 }
@@ -1125,7 +1125,7 @@ pub(super) fn save_suggesting(
     let retrying = suggestion.is_some();
     let name = suggestion.as_ref().map_or_else(|| first.name.clone(), |(name, _)| (*name).to_string());
     // The desktop asks with the save panel; the web downloads under the suggested name.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if !is_web(app) {
         let directory = match suggestion {
             _ if mode == SaveMode::Template => fileio::templates_dialog_folder(&app.session.prefs).map(PathBuf::from),
@@ -1245,7 +1245,7 @@ pub(super) fn ask_before_losing(app: &mut VectorcraftApp, path: &str, command: &
     let st = app.session.active()?;
     let what = fileio::losses_summary(fileio::overwrite_losses(st, path, params)?);
     // The question's Cancel has no step of the flow to answer: the OK runs the command again.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     app.saves.release(st.uid);
     let name = fileio::file_name(path);
     let message = crate::i18n::fmt(tl!("Replace “{name}”, the file this document was opened from?"), &[("name", &name)]);
@@ -1425,7 +1425,7 @@ fn write_plan(
     // The question whether the save may replace files is asked under the request's scope.
     let asked_scope = ScopeHandle::capture();
     // The watcher records the written file only when this scope may read it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let finish_scope = asked_scope.clone();
     let location_refused = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let refused_by_work = location_refused.clone();
@@ -1536,7 +1536,7 @@ fn write_plan(
     let then = move |app: &mut VectorcraftApp, r: Result<Value, String>| {
         let out = outcome(app, r);
         // The desktop's flow ends with the write, unless the read-only fallback's picker took the save over.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if !handed.get() {
             finish(app, uid, retargets, finish_scope.clone(), &out);
         }

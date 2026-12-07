@@ -276,7 +276,7 @@ fn apply8(t: &DisplayTransform, [r, g, b]: [u8; 3]) -> [u8; 3] {
 /// `pixels` (premultiplied RGBA8) through `t`, using every core for a large frame.
 pub(crate) fn convert(t: Option<&DisplayTransform>, pixels: &mut [u8]) {
     let Some(t) = t else { return };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         const PIECE: usize = 256 * 1024 * 4;
         let threads = std::thread::available_parallelism().map_or(1, usize::from).min(16);
@@ -536,7 +536,7 @@ pub(crate) fn convert_over(t: Option<&DisplayTransform>, pixels: &mut [u8], widt
         .filter(|_| width > 0 && pixels.len().is_multiple_of(width * 4))
         .and_then(|(b, zoom)| Over::new(t, b, view, zoom, (width, pixels.len() / (width * 4))));
     let Some(over) = over else { return convert(Some(t), pixels) };
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         const PIECE: usize = 256 * 1024 * 4;
         let threads = std::thread::available_parallelism().map_or(1, usize::from).min(16);

@@ -931,7 +931,7 @@ fn style_order_of(s: &mut Session) -> Vec<String> {
 
 /// A rename is kept in the library's file; renaming an item to its own name writes nothing; and a
 /// rename whose file can't be written is taken back.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_library_item_rename_is_saved_or_taken_back() {
     let dir = vectorcraft_testkit::TempDir::new("library-rename-item");
@@ -956,7 +956,7 @@ fn a_library_item_rename_is_saved_or_taken_back() {
     assert_eq!(style_order_of(&mut s), ["Text"], "taken back");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn libraries_are_kept_in_files_across_sessions() {
     let dir = std::env::temp_dir().join(format!("vc-libraries-{}", std::process::id()));
@@ -1170,7 +1170,7 @@ fn a_new_item_is_added_where_it_is_dropped() {
 
 /// With no library yet, an add that can't be placed makes no "My Library", in the session or in
 /// the library folder; one that can makes it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn an_add_that_cannot_be_placed_makes_no_library() {
     let dir = vectorcraft_testkit::TempDir::new("library-add-unplaced");
@@ -1278,7 +1278,7 @@ fn a_library_of_one_repeated_name_imports_numbered() {
     assert_eq!((colors.len(), colors[1]["name"].as_str(), colors[9_999]["name"].as_str()), (10_000, Some("Red 2"), Some("Red 10000")));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_library_is_exported_to_a_file_and_imported_from_it() {
     let dir = vectorcraft_testkit::TempDir::new("library-export");

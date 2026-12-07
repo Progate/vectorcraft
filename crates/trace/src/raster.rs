@@ -247,7 +247,7 @@ impl Raster {
     /// [`MAX_PIXELS`] instead of being refused: a 300 ppi scan of a poster traces at slightly
     /// less than its own resolution. The caller maps the result back with `width` / `height`.
     pub fn decode_to_fit(bytes: &[u8]) -> Result<Self, TraceError> {
-        if let Some(info) = trace_header(bytes, MAX_SOURCE_PIXELS, if cfg!(target_arch = "wasm32") { 512 << 20 } else { MAX_SOURCE_PIXELS * 4 })? {
+        if let Some(info) = trace_header(bytes, MAX_SOURCE_PIXELS, if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 512 << 20 } else { MAX_SOURCE_PIXELS * 4 })? {
             if info.width == 0 || info.height == 0 {
                 return Err(TraceError::Empty);
             }
@@ -271,7 +271,7 @@ impl Raster {
             keep_orientation: true,
             limits: craft_image_codecs::Limits {
                 max_pixels: MAX_SOURCE_PIXELS,
-                max_alloc: if cfg!(target_arch = "wasm32") { 512 << 20 } else { MAX_SOURCE_PIXELS * 4 },
+                max_alloc: if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 512 << 20 } else { MAX_SOURCE_PIXELS * 4 },
                 ..craft_image_codecs::Limits::default()
             },
         };

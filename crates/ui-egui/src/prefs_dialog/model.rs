@@ -39,7 +39,7 @@ pub(super) const AGENTS_KEY: &str = "integrations";
 /// Preferences › AI Integrations: with the suite's `AI-MCP` flag, the framework's Agents page over the agent settings
 /// in the draft (the ArtCraft Launcher's switch decides; the page has none of its own); without it, a line that says
 /// so, as VectorCraft had no agent settings before the switch. Returns whether the draft changed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn agents_page(live: &mut Live<'_>, ui: &mut egui::Ui) -> bool {
     use craft::ui::contract::Show as _;
     use craft::ui::display::{Shade, Text};
@@ -162,10 +162,10 @@ impl Live<'_> {
     fn visible(&self, key: &str) -> bool {
         match key {
             // macOS always has the system's title bar, the web has none.
-            "systemTitleBar" => cfg!(all(not(target_arch = "wasm32"), not(target_os = "macos"))),
+            "systemTitleBar" => cfg!(all(not(all(target_arch = "wasm32", target_os = "unknown")), not(target_os = "macos"))),
             "appTitleBar" => APP_TITLE_BAR_SHOWN,
             "linuxDisplayServer" => cfg!(target_os = "linux"),
-            "monitorProfileDisplay" | "lowLatencyDrawing" => !cfg!(target_arch = "wasm32"),
+            "monitorProfileDisplay" | "lowLatencyDrawing" => !cfg!(all(target_arch = "wasm32", target_os = "unknown")),
             // Only where the session keeps script grants: not without a settings folder, and not on the web.
             script_access::KEY => self.w.script_access.is_some(),
             "editOriginal" => self.app.services.check_application.is_some() && self.app.services.open_in_application.is_some(),
@@ -389,7 +389,7 @@ impl PreferencesModel for Live<'_> {
         let at = pages.iter().position(|p| p.id == "Hyphenation").map_or(pages.len(), |i| i + 1);
         pages.insert(at, packs);
         // The agent settings, drawn whole by the framework's Agents page, on the desktop.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if self.app.agents.is_some() {
             use crate::agents::PAGE_TITLE;
             let keywords = "agents AI MCP ArtCraft Launcher control port folders";
@@ -467,7 +467,7 @@ impl PreferencesModel for Live<'_> {
     }
 
     fn custom_page(&mut self, ui: &mut egui::Ui, page: &str) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if page == crate::agents::PAGE_TITLE {
             return agents_page(self, ui);
         }

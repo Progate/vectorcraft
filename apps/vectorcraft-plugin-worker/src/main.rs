@@ -3,7 +3,7 @@
 //! module it checks and each filter it runs, through the loader Trunk writes for it
 //! (`vectorcraft-plugin-worker_loader.js`). Each message, both ways, is one `Uint8Array`.
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn main() {
     use std::cell::RefCell;
     use std::rc::Rc;
@@ -31,7 +31,7 @@ fn main() {
     worker.borrow().ready();
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn main() {
     eprintln!("vectorcraft-plugin-worker only runs in the browser, as the web build's plug-in worker");
 }

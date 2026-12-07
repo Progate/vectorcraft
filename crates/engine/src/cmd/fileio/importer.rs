@@ -160,7 +160,7 @@ pub(super) fn read_path(path: &str, p: &Value) -> Result<Vec<u8>> {
 }
 
 /// [`read_path`] for `mode` and command `cmd`: `file.place`'s params with [`Mode::Place`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_path_for(path: &str, p: &Value, mode: Mode, cmd: &str) -> Result<Vec<u8>> {
     let explicit = named(p, cmd)?.is_some();
     if explicit {
@@ -181,7 +181,7 @@ fn read_path_for(path: &str, p: &Value, mode: Mode, cmd: &str) -> Result<Vec<u8>
 
 /// The file at `path` for an importer: refused from its size, before any of it is read, when it is
 /// past [`import::MAX_INPUT_BYTES`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_for_importer(path: &str, mode: Mode) -> Result<Vec<u8>> {
     super::may_read(path)?;
     let meta = std::fs::metadata(path).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
@@ -196,7 +196,7 @@ fn read_for_importer(path: &str, mode: Mode) -> Result<Vec<u8>> {
     Ok(file)
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn read_path_for(path: &str, _: &Value, _: Mode, _: &str) -> Result<Vec<u8>> {
     super::read_file(path)
 }
@@ -212,7 +212,7 @@ pub(crate) fn place_source<'a, 'b>(p: &'a Value, cmd: &str, given: Option<&'b [u
             let bytes: Cow<'b, [u8]> = match given {
                 Some(bytes) => {
                     // The roots in force now still apply to the path, though it is not read again.
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     super::may_read(path)?;
                     let explicit = named(p, cmd)?.is_some();
                     let importer = explicit || importer_reads(&extension(path), Mode::Place);

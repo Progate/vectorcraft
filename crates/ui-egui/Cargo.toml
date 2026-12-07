@@ -79,7 +79,7 @@ log = { workspace = true }
 brotli-decompressor = { version = "6", default-features = false, features = ["std"] }
 
 # Floating panels open in OS windows of their own on the desktop; on the web they stay in the page.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 # The folder picker and the updater are native only (`craft/Cargo.toml`: rfd and getrandom have no wasm build).
 # Agents in the open window (`src/agents.rs`): the ArtCraft Launcher's switch, the link host with its control
 # server and the Agents page of Preferences (`automation-agents`), and the default agent folder (`control-agents`).
@@ -88,7 +88,7 @@ craft = { workspace = true, features = ["dialogs", "update", "automation-agents"
 # Cargo.lock with the time-zone crates `clock` uses.
 chrono = { workspace = true, features = ["clock"] }
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # The status bar's Date and Time readout reads the page's clock with this crate in the web build. It
 # is MIT OR Apache-2.0 and already in the build through eframe.
 web-time = "1"

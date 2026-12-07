@@ -99,7 +99,7 @@ fn only_fonts_referenced_by_active_runs_consume_allowance() {
     assert_eq!(db.read_file_faces().by_id.len(), 1);
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn removing_an_installed_exact_face_uses_the_owned_snapshot_fallback() {
     let dir = std::env::temp_dir().join(format!("vc-file-font-{}-installed-fallback", std::process::id()));

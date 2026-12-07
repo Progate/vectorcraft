@@ -1,5 +1,5 @@
 use super::names::norm;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::scan::{file_face_names_within, is_font_file};
 use super::traits::FaceStyle;
 use super::{HashMap, Path};
@@ -17,7 +17,7 @@ pub struct WantedFont {
 /// Fonts to look for in font files: [`WantedFonts::provided_by`] tells which of them a file
 /// provides.
 #[derive(Debug, Default)]
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 pub struct WantedFonts {
     fonts: Vec<WantedFont>,
     /// The indexes of the fonts by every name a face could answer to them by: the family as given
@@ -27,9 +27,9 @@ pub struct WantedFonts {
 
 impl WantedFonts {
     /// The most faces and bytes of one file a search reads.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     const SEARCH_FACES: u32 = 64;
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     const SEARCH_READ: u64 = 8 << 20;
 
     pub fn new(fonts: &[WantedFont]) -> Self {
@@ -61,7 +61,7 @@ impl WantedFonts {
     /// it, when it is a font file by its extension ([`is_font_file`]) or a suitcase font whose
     /// resource fork is at most 8 MB long. Sorted; none on the web.
     pub fn provided_by(&self, path: &Path) -> Vec<usize> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             if !is_font_file(path) && !crate::suitcase::is_suitcase(path) {
                 return Vec::new();
@@ -69,7 +69,7 @@ impl WantedFonts {
             let faces = file_face_names_within(path, Self::SEARCH_FACES, Self::SEARCH_READ);
             self.provided_by_faces(&faces)
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = path;
             Vec::new()
@@ -77,7 +77,7 @@ impl WantedFonts {
     }
 
     /// [`Self::provided_by`] for the faces of a file.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    #[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
     fn provided_by_faces(&self, faces: &[FaceStyle]) -> Vec<usize> {
         let mut candidates: Vec<usize> = Vec::new();
         for f in faces {
@@ -100,7 +100,7 @@ impl WantedFonts {
 /// Whether the faces of a font file, cataloged by a rescan, make [`FontDb::resolve`] find `w`
 /// exactly in one of them: [`FontDb::canonical`] and [`FontDb::find`] over these faces, as they
 /// would run once the file is cataloged.
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(all(target_arch = "wasm32", target_os = "unknown"), allow(dead_code))]
 fn provides(w: &WantedFont, faces: &[FaceStyle]) -> bool {
     let sk = norm(&w.style);
     // A face of `family` with the style among its style names, as `find` looks for it once the

@@ -26,7 +26,7 @@ use super::css::{Styles, XNode, parse_decls};
 /// it). usvg uses about 15 kB of stack for each level: the importer runs on a thread with 16 MB
 /// ([`vectorcraft_doc::depth::with_deep_stack`]), except on the web, where there is the one
 /// stack: [`WEB_DEPTH`] there.
-pub const MAX_ELEMENT_DEPTH: usize = if cfg!(target_arch = "wasm32") { WEB_DEPTH } else { 256 };
+pub const MAX_ELEMENT_DEPTH: usize = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { WEB_DEPTH } else { 256 };
 
 /// The stack of the web build: rustc links `wasm32-unknown-unknown` with
 /// `-z stack-size=1048576` (`rustc --print link-args` shows it), and the web app gives the linker

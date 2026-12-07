@@ -317,13 +317,13 @@ pub fn intern(s: &str) -> &'static str {
 /// Reads a `.wasm` file (refusing anything that isn't a regular file or exceeds the module limit),
 /// or a JavaScript plug-in's `.vcplugin` manifest and the script it names ([`read_js_package`]),
 /// and loads it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn load_file(path: &std::path::Path, limits: Limits) -> Result<Plugin> {
     load_file_where(path, limits, &|_| Ok(()))
 }
 
 /// [`load_file`], reading a JavaScript plug-in's script only when `allow` accepts its path.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn load_file_where(path: &std::path::Path, limits: Limits, allow: &dyn Fn(&std::path::Path) -> std::result::Result<(), String>) -> Result<Plugin> {
     let bytes = if is_js_package(path) { read_js_package(path, allow)? } else { read_module(path, &limits, || {})? };
     Ok(Plugin::load(&bytes, limits)?.with_source(path.display().to_string()))
@@ -340,13 +340,13 @@ pub fn is_js_package(path: &std::path::Path) -> bool {
 /// Each file is refused before it is read when it isn't a regular file or is larger than its limit
 /// ([`crate::manifest::MAX_MANIFEST_BYTES`], [`crate::js::MAX_SCRIPT_BYTES`]); the script is read
 /// only when `allow` accepts its path, and must be UTF-8.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn read_js_package(path: &std::path::Path, allow: &dyn Fn(&std::path::Path) -> std::result::Result<(), String>) -> Result<Vec<u8>> {
     read_js_package_with(path, allow, || {})
 }
 
 /// [`read_js_package`], with `opening` run between the script's size check and its open.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_js_package_with(
     path: &std::path::Path,
     allow: &dyn Fn(&std::path::Path) -> std::result::Result<(), String>,
@@ -386,7 +386,7 @@ fn read_js_package_with(
 /// waiting, so a named pipe put in its place after that check doesn't hold the load until something
 /// writes to it; what was opened is checked again and refused the same way. `opening` runs between
 /// the first check and the open.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_module(path: &std::path::Path, limits: &Limits, opening: impl FnOnce()) -> Result<Vec<u8>> {
     use std::io::Read;
     let io = |e: std::io::Error| Error::Io(format!("{}: {e}", path.display()));
@@ -410,7 +410,7 @@ fn read_module(path: &std::path::Path, limits: &Limits, opening: impl FnOnce()) 
 
 /// Opens the module file at `path` for reading. On Unix the open doesn't wait for a writer when
 /// the path names a named pipe, and doesn't make a terminal device the controlling terminal.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_module(path: &std::path::Path) -> std::io::Result<std::fs::File> {
     let mut open = std::fs::OpenOptions::new();
     open.read(true);
@@ -420,13 +420,13 @@ fn open_module(path: &std::path::Path) -> std::io::Result<std::fs::File> {
 }
 
 /// The most `.wasm` files one [`load_folder`] reads.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_FOLDER_FILES: usize = 1000;
 
 /// The first [`MAX_FOLDER_FILES`] `*.wasm` and `*.vcplugin` paths directly in `dir` by file name, sorted, and how
 /// many more there are. Only that many paths are held while the folder is listed. An error while
 /// the folder is listed is returned, as one opening it is.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn folder_files(dir: &std::path::Path) -> Result<(Vec<std::path::PathBuf>, usize)> {
     let io = |e: std::io::Error| Error::Io(format!("{}: {e}", dir.display()));
     let rd = std::fs::read_dir(dir).map_err(io)?;
@@ -475,7 +475,7 @@ pub struct FolderReport {
 /// or doesn't finish in time ([`crate::loader`]), a heavy one ([`crate::Budget::Heavy`]), which
 /// installs only once the user agrees, and one that lists permissions the user has not granted this
 /// very module ([`approved`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn load_folder(dir: &std::path::Path) -> Result<FolderReport> {
     load_folder_where(dir, |_| Ok(()), approved)
 }
@@ -488,7 +488,7 @@ pub fn load_folder(dir: &std::path::Path) -> Result<FolderReport> {
 /// ([`crate::safe_mode::loading`]). In Safe Mode nothing loads ([`Error::SafeMode`]). When the
 /// module a load leaves under an id lists no permissions, the process's grant for that id is
 /// forgotten.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn load_folder_where(
     dir: &std::path::Path,
     allow: impl Fn(&std::path::Path) -> std::result::Result<(), String> + Send + Sync + 'static,
@@ -503,11 +503,11 @@ pub fn load_folder_where(
 }
 
 /// Tests: what runs before a folder module loads, given its path.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 type FileHook = std::sync::Arc<dyn Fn(&std::path::Path) + Send + Sync>;
 
 /// Tests: runs on the worker thread before the module at the path it is given loads.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(crate) static BEFORE_FOLDER_FILE: Mutex<Option<FileHook>> = Mutex::new(None);
 
 /// A [`load_folder_where`] whose modules load on worker threads ([`crate::loader`]) while the
@@ -515,7 +515,7 @@ pub(crate) static BEFORE_FOLDER_FILE: Mutex<Option<FileHook>> = Mutex::new(None)
 /// [`FolderLoad::install_ready`] installs what loaded so far in file-name order, whatever order the
 /// loads finish in, and [`FolderLoad::finish`] ends the load once [`FolderLoad::done`]. A module
 /// whose load panics or doesn't finish in time is reported as failed, and the others still install.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub struct FolderLoad {
     /// Each file in file-name order, with why it was refused before loading, if it was.
     files: Vec<(std::path::PathBuf, Option<String>)>,
@@ -530,7 +530,7 @@ pub struct FolderLoad {
     changes: LoadChanges,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl FolderLoad {
     /// Lists `dir` and starts loading the files `allow` accepts and the user didn't disable. Each
     /// file is checked with `allow` again on its worker thread, right before it is read. In Safe
@@ -827,7 +827,7 @@ mod tests {
     }
 
     /// `install` itself and a folder load whose `approve` accepts everything refuse the module too.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn install_and_folder_callback_cannot_bypass_approval() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -942,7 +942,7 @@ mod tests {
     }
 
     /// An empty folder for one test, with anything an earlier run left there removed.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn test_dir(name: &str) -> std::path::PathBuf {
         let dir = std::env::temp_dir().join(format!("vc-registry-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -957,7 +957,7 @@ mod tests {
     }
 
     /// Limits that let a test go past the module size with a few bytes.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn small_limits() -> Limits {
         Limits { max_module_bytes: 16, ..Limits::default() }
     }
@@ -999,7 +999,7 @@ mod tests {
     }
 
     /// A `.wasm` that grows past the module limit after it was checked is refused by its size.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_file_that_grows_after_the_check_is_refused() {
         let dir = test_dir("grow");
@@ -1011,7 +1011,7 @@ mod tests {
     }
 
     /// A JavaScript plug-in's manifest file and its script, in `dir`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn write_js(dir: &std::path::Path, id: &str, manifest: serde_json::Value, script: Option<&str>) -> std::path::PathBuf {
         let mut m = serde_json::json!({"id": id, "name": "JS", "kind": "filter", "runtime": "js", "script": "f.js"});
         if let (Some(m), serde_json::Value::Object(extra)) = (m.as_object_mut(), manifest) {
@@ -1027,7 +1027,7 @@ mod tests {
 
     /// A `.vcplugin` in a folder installs with its script, and its SHA-256 is the one an install of
     /// the same package by bytes gets.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_installs_a_javascript_plugin() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -1046,7 +1046,7 @@ mod tests {
 
     /// A manifest with `"runtime": "js"` and no `script` is refused, and the error names the key;
     /// so is one that names a script `allow` refuses or that isn't there.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_javascript_manifest_needs_its_script() {
         let dir = test_dir("js-script");
@@ -1073,7 +1073,7 @@ mod tests {
     }
 
     /// A script larger than the limit is refused by its size before it is opened.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn an_oversized_script_is_refused_before_it_is_read() {
         let dir = test_dir("js-big");
@@ -1088,7 +1088,7 @@ mod tests {
 
     /// A manifest file's parameters keep their declaration order through the package it is read
     /// into, which is its own text with `source` added.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_javascript_package_keeps_the_manifest_s_order() {
         let dir = test_dir("js-order");
@@ -1130,7 +1130,7 @@ mod tests {
 
     /// A folder with more `.wasm` files than a load reads tries the first ones by file name and
     /// counts the files it left out.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_over_the_file_limit_reports_the_files_left_out() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -1150,10 +1150,10 @@ mod tests {
     }
 
     /// Clears [`BEFORE_FOLDER_FILE`] when a test ends, failed or not.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     struct Hooked;
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     impl Hooked {
         fn set(hook: impl Fn(&std::path::Path) + Send + Sync + 'static) -> Hooked {
             *BEFORE_FOLDER_FILE.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::sync::Arc::new(hook));
@@ -1161,7 +1161,7 @@ mod tests {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     impl Drop for Hooked {
         fn drop(&mut self) {
             *BEFORE_FOLDER_FILE.lock().unwrap_or_else(|e| e.into_inner()) = None;
@@ -1170,7 +1170,7 @@ mod tests {
 
     /// The plug-ins of a folder install in file-name order, and take their revisions in that order,
     /// when the first file's load finishes after the others.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_installs_in_file_name_order_whatever_order_the_loads_finish_in() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -1228,7 +1228,7 @@ mod tests {
     /// A folder module that loaded before something else installed or removed the same id, while
     /// an earlier file still loaded, doesn't undo that change: it is reported as skipped, and the
     /// plug-in installed meanwhile stays, as does the removal.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_module_doesnt_undo_a_change_made_while_it_waited() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -1282,7 +1282,7 @@ mod tests {
     /// A plug-in installed elsewhere after the folder was listed and before its loads started
     /// stays: the folder's module with its id is skipped. One a load of the same session installed
     /// before it ([`LoadChanges::adopt`]) is replaced.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_module_doesnt_undo_a_change_made_before_its_loads_started() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -1317,7 +1317,7 @@ mod tests {
 
     /// A folder whose second module panics while it loads reports it as failed and installs the
     /// others.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_module_that_panics_while_loading_fails_alone() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -1351,7 +1351,7 @@ mod tests {
 
     /// A folder module isn't installed over a plug-in installed elsewhere with its id while the load
     /// asked whether it may install: that plug-in stays, and the module is reported as skipped.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_module_doesnt_replace_one_installed_while_it_was_approved() {
         use crate::permissions::Permission::DocRead;
@@ -1399,7 +1399,7 @@ mod tests {
 
     /// A folder file that no loader thread was left to load fails with that reason, and the report
     /// says a file found no thread ([`FolderReport::no_thread`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_folder_file_no_thread_was_left_to_load_is_reported() {
         let _lock = crate::safe_mode::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());

@@ -907,7 +907,7 @@ fn dxf_xs(dxf: &str) -> Vec<f64> {
 /// `exportFile` with `ExportType.AutoCAD` writes a DWG, the help page's default format, or a DXF
 /// with the `ExportOptionsAutoCAD` options; a DWG of a release before 2000 throws without writing a
 /// file. craft-dwg writes DWG everywhere but wasm32 and FreeBSD on aarch64.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn an_autocad_export_writes_a_dwg_or_a_dxf_with_its_options() {
     vectorcraft_cad::dwg::allow_in_process();

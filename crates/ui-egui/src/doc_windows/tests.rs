@@ -753,7 +753,7 @@ fn a_floating_documents_tab_closes_its_window() {
 /// The update prompt, opening on its own, takes the keyboard once from a document's OS window that
 /// has it, and leaves the keyboard alone when none of those windows has it.
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn the_update_prompt_takes_the_keyboard_from_a_document_window() {
     let _host = native_host();
     let ctx = crate::testing::ui_context();

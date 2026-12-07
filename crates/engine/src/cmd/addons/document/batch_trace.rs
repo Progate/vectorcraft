@@ -3,35 +3,35 @@
 //! name, and closed again, whether it traced or not.
 
 use serde_json::Value;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use serde_json::json;
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::super::super::fileio;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::super::super::str_param;
 use super::super::super::{Result, Session, bad};
 
 /// The command id.
 pub(super) const ID: &str = "addon.document.batchTraceFolder";
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn batch_trace_folder(_: &mut Session, _: &Value) -> Result<Value> {
     Err(bad(ID, "no file system here"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The image files a batch traces, by extension.
 const IMAGE_EXTS: [&str; 10] = ["png", "jpg", "jpeg", "tif", "tiff", "bmp", "gif", "webp", "psd", "psb"];
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// Caps on a batch (folders and MCP payloads are untrusted).
 pub(super) const MAX_FILES: usize = 500;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_DEPTH: usize = 8;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const FORMATS: [&str; 5] = ["vectorcraft", "svg", "pdf", "ai", "eps"];
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 /// The image files in `folder` (and its subfolders with `deep`), sorted.
 fn images(folder: &str, deep: bool, depth: usize, out: &mut Vec<String>) -> Result<()> {
     if depth > MAX_DEPTH {
@@ -65,7 +65,7 @@ fn images(folder: &str, deep: bool, depth: usize, out: &mut Vec<String>) -> Resu
     Ok(())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn batch_trace_folder(s: &mut Session, p: &Value) -> Result<Value> {
     let folder = str_param(p, "folder").map(fileio::absolute_path).ok_or_else(|| bad(ID, "missing `folder`"))?;
     let dest = str_param(p, "destinationFolder").map(fileio::absolute_path).ok_or_else(|| bad(ID, "missing `destinationFolder`"))?;

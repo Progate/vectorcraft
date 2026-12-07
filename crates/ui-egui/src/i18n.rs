@@ -121,9 +121,9 @@ fn tags_cover(tags: &[&str], script: &str) -> bool {
 /// faces the interface font stack serves (`SERVED_FONTS`, the `startup` and `demand` lines of
 /// `crates/text/web-fonts.txt`) and fetches when its text needs one of their scripts.
 fn interface_face_scripts() -> Vec<&'static [&'static str]> {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let served = vectorcraft_text::SERVED_FONTS.iter().map(|f| f.scripts);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let served = std::iter::empty();
     vectorcraft_text::CRAFT_FONTS.iter().map(|f| f.scripts).chain(served).collect()
 }
@@ -133,7 +133,7 @@ fn interface_face_scripts() -> Vec<&'static [&'static str]> {
 fn shared_cell() -> &'static Arc<I18n> {
     static SHARED: OnceLock<Arc<I18n>> = OnceLock::new();
     SHARED.get_or_init(|| {
-        let offered = offered_codes(cfg!(target_arch = "wasm32"), &interface_face_scripts());
+        let offered = offered_codes(cfg!(all(target_arch = "wasm32", target_os = "unknown")), &interface_face_scripts());
         let (i18n, problems) = I18n::from_sources(sources(CATALOGS, unpack), &offered);
         for problem in problems {
             log::warn!("vectorcraft: interface language catalog: {problem}");
@@ -226,7 +226,7 @@ fn is_c_locale(tag: &str) -> bool {
 /// locale probe (which runs `reg.exe` on Windows and `defaults` on macOS). Call it at startup; a
 /// frame that needs the language before the probe finishes waits for it. A no-op on wasm.
 pub fn detect_system_lang_in_background() {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         // A failed spawn leaves the probe to the first frame that needs it.
         let _ = std::thread::Builder::new().name("locale-probe".into()).spawn(|| {
@@ -304,7 +304,7 @@ pub fn t(s: &str) -> &str {
 
 /// The words of the native Replace question that a Save panel asks over an existing file, in the
 /// current language.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn replace_words() -> craft::dialogs::service::ReplaceWords {
     craft::dialogs::service::ReplaceWords {
         title: t("Replace").to_string(),

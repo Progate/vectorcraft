@@ -180,7 +180,7 @@ pub fn open(app: &mut VectorcraftApp) -> Result<Value, String> {
 /// a frame; else (unit tests, `VECTORCRAFT_SYNC_OPEN`) at once.
 pub fn generate(app: &mut VectorcraftApp) -> Result<(), String> {
     let p = params(app);
-    let frames = cfg!(target_arch = "wasm32") || app.concept_runs.by_frames;
+    let frames = cfg!(all(target_arch = "wasm32", target_os = "unknown")) || app.concept_runs.by_frames;
     if !(frames || app.concept_runs.off_the_ui_thread || crate::opening::available()) {
         let v = app.run("conceptVector.generate", p)?;
         show_job(app, &v);

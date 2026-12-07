@@ -1758,7 +1758,7 @@ fn inspect(s: &mut Session, p: &Value) -> Result<Value> {
 /// The plug-in in the `.wasm` file `path`, or in the `.vcplugin` manifest `path` and the `.js` file
 /// it names, and its module: for a JavaScript plug-in, the manifest with the script's text
 /// ([`registry::read_js_package`]). Under automation read roots the script must be inside them too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn load_path(path: &str) -> Result<(Plugin, Vec<u8>)> {
     crate::file_access::check_read(path).map_err(EngineError::Other)?;
     let limits = vectorcraft_plugins::Limits::default();
@@ -1775,7 +1775,7 @@ fn load_path(path: &str) -> Result<(Plugin, Vec<u8>)> {
     Ok((Plugin::load(&bytes, limits).map_err(err)?.with_source(path), bytes))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn load_path(_: &str) -> Result<(Plugin, Vec<u8>)> {
     Err(EngineError::Other("installing from a path is not available on the web; pass the module as `dataBase64`".into()))
 }
@@ -1855,9 +1855,9 @@ pub fn load_prefs_folder(s: &mut Session) {
 }
 
 /// The modules of a folder loading ([`registry::FolderLoad`]); the web build has none.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 type FolderModules = registry::FolderLoad;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 type FolderModules = std::convert::Infallible;
 
 /// A load of the plug-ins in a folder ([`start_folder`]), which [`install_folder`] installs as the
@@ -1882,9 +1882,9 @@ impl FolderPending {
     /// Whether every module has been installed or reported.
     pub(crate) fn done(&self) -> bool {
         match &self.load {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Some(Ok(load)) => load.done(),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Some(Ok(never)) => match *never {},
             Some(Err(_)) | None => true,
         }
@@ -1892,7 +1892,7 @@ impl FolderPending {
 
     /// Starts the modules loading, unless they started already.
     pub(crate) fn start(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(Ok(load)) = &mut self.load {
             load.start();
         }
@@ -1902,9 +1902,9 @@ impl FolderPending {
     /// listed, or the load ended).
     pub(crate) fn changes(&self) -> Option<&registry::LoadChanges> {
         match &self.load {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Some(Ok(load)) => Some(load.changes()),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Some(Ok(never)) => match *never {},
             Some(Err(_)) | None => None,
         }
@@ -1913,9 +1913,9 @@ impl FolderPending {
     /// [`FolderPending::changes`], to adopt an earlier load's.
     pub(crate) fn changes_mut(&mut self) -> Option<&mut registry::LoadChanges> {
         match &mut self.load {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Some(Ok(load)) => Some(load.changes_mut()),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Some(Ok(never)) => match *never {},
             Some(Err(_)) | None => None,
         }
@@ -1924,9 +1924,9 @@ impl FolderPending {
     /// Whether something can be installed or reported now, without waiting.
     pub(crate) fn ready(&mut self) -> bool {
         match &mut self.load {
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             Some(Ok(load)) => load.ready(),
-            #[cfg(target_arch = "wasm32")]
+            #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
             Some(Ok(never)) => match *never {},
             Some(Err(_)) | None => true,
         }
@@ -1934,7 +1934,7 @@ impl FolderPending {
 
     /// Waits until the next module in file-name order has loaded or failed.
     pub(crate) fn wait(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(Ok(load)) = &mut self.load {
             load.wait();
         }
@@ -1943,7 +1943,7 @@ impl FolderPending {
     /// Drops the modules not installed yet, leaving it [`FolderPending::done`]; [`end_folder`]
     /// then keeps no report as the folder last loaded.
     pub(crate) fn cancel(&mut self) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if let Some(Ok(load)) = &mut self.load {
             load.cancel();
         }
@@ -1977,7 +1977,7 @@ fn start_folder(s: &Session, folder: &str, record: Option<u64>) -> FolderPending
 
 /// [`start_folder`] for the one file `only` of `folder` when it is given, without listing the
 /// folder ([`registry::FolderLoad::list_file`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn start_folder_files(s: &Session, folder: &str, only: Option<&std::path::Path>, record: Option<u64>) -> FolderPending {
     let pending =
         |load| FolderPending { folder: folder.to_string(), store: s.plugin_dir.clone(), record, reload: false, load: Some(load), canceled: false };
@@ -2006,7 +2006,7 @@ fn start_folder_files(s: &Session, folder: &str, only: Option<&std::path::Path>,
     pending(listed.map_err(|e| json!({"folder": folder, "error": e.to_string()})))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn start_folder_files(s: &Session, folder: &str, _: Option<&std::path::Path>, record: Option<u64>) -> FolderPending {
     let load = Err(json!({"folder": folder, "error": "plug-in folders are not available on the web"}));
     FolderPending { folder: folder.to_string(), store: s.plugin_dir.clone(), record, reload: false, load: Some(load), canceled: false }
@@ -2019,7 +2019,7 @@ fn start_folder_files(s: &Session, folder: &str, _: Option<&std::path::Path>, re
 /// finishes writing the store first; when the store can't be locked, the folder still installs,
 /// and the store isn't written.
 pub(crate) fn install_folder(s: &mut Session, load: &mut FolderPending, turn: &StoreTurn) {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     if let Some(Ok(load)) = &mut load.load
         && !load.done()
     {
@@ -2038,7 +2038,7 @@ pub(crate) fn install_folder(s: &mut Session, load: &mut FolderPending, turn: &S
             load.disabled_saved();
         }
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (s, load, turn);
 }
 
@@ -2047,10 +2047,10 @@ pub(crate) fn install_folder(s: &mut Session, load: &mut FolderPending, turn: &S
 /// record one for another module → its report; saves the disabled list when loading changed it.
 pub(crate) fn end_folder(s: &mut Session, mut load: FolderPending, turn: &StoreTurn) -> Value {
     // Only native builds load modules, so only they save the disabled list.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let _ = (s, turn);
     let (report, retry) = match load.load.take() {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         Some(Ok(modules)) => {
             let r = modules.finish();
             if r.disabled_changed {
@@ -2059,7 +2059,7 @@ pub(crate) fn end_folder(s: &mut Session, mut load: FolderPending, turn: &StoreT
             let failed = r.failed.iter().map(|(f, e)| json!({"file": f, "error": e})).collect::<Vec<_>>();
             (json!({"folder": load.folder, "loaded": r.loaded, "failed": failed, "leftOut": r.left_out}), r.no_thread)
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         Some(Ok(never)) => match never {},
         Some(Err(report)) => (report, false),
         None => (Value::Null, false),

@@ -2585,7 +2585,7 @@ fn copy_or_remove(from: &str, bytes: &[u8], dir: &Path, copied: &[Value]) -> Res
 /// `links.relink {copy}`: put the file at `from` (`bytes`, as just read) into the folder `dir`,
 /// never replacing a file there ([`fileio::copy_new`]) → where it is now, and whether it was
 /// copied (`false`: a file there with the same contents, of its name or a numbered one, is used).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn copy_into_folder(from: &str, bytes: &[u8], dir: &Path) -> Result<(String, bool)> {
     use std::io::Write as _;
     let source = Path::new(from);
@@ -2616,7 +2616,7 @@ fn copy_into_folder(from: &str, bytes: &[u8], dir: &Path) -> Result<(String, boo
 }
 
 /// The web has no file system: nothing is copied.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn copy_into_folder(_: &str, _: &[u8], _: &Path) -> Result<(String, bool)> {
     Err(bad("links.relink", "copying a file isn't available on the web"))
 }
@@ -3263,7 +3263,7 @@ fn unembed_stem(name: &str) -> String {
 }
 
 /// Folder `path` may take Unembed's files: inside the automation write roots, and a folder.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn writable_folder(path: &str) -> Result<()> {
     crate::file_access::check_write(path).map_err(EngineError::Other)?;
     if !std::fs::metadata(path).is_ok_and(|m| m.is_dir()) {
@@ -3274,7 +3274,7 @@ fn writable_folder(path: &str) -> Result<()> {
 
 /// Write `bytes` to a new file named `name` in folder `dir`, never replacing a file there: `Name.ext`,
 /// else `Name 2.ext` up to `Name 99.ext`, as [`fileio::copy_new`] names them → its path.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_numbered(dir: &str, name: &str, bytes: &[u8]) -> Result<String> {
     use std::io::Write as _;
     let create = |to: &Path| {
@@ -3289,12 +3289,12 @@ fn write_numbered(dir: &str, name: &str, bytes: &[u8]) -> Result<String> {
 }
 
 /// The web has no folders to write to.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn writable_folder(_: &str) -> Result<()> {
     Err(EngineError::Other("no file system here".into()))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_numbered(_: &str, _: &str, _: &[u8]) -> Result<String> {
     Err(EngineError::Other("no file system here".into()))
 }

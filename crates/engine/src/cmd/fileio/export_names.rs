@@ -86,7 +86,7 @@ pub(super) fn write_encoded(path: Option<&str>, name: &str, doc: &vectorcraft_do
         None => json!({ "name": name, "dataBase64": vectorcraft_format::base64_encode(bytes) }),
     };
     if path.is_some() {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if files.len() > 1 {
             for (p, _) in &files {
                 super::access::may_write_file(p)?;
@@ -118,7 +118,7 @@ pub(super) fn write_encoded(path: Option<&str>, name: &str, doc: &vectorcraft_do
 /// its write creates; another path whose real path cannot be found (a folder that may not be read)
 /// is compared as written, and its write then reports its own error. Two names in one folder that
 /// differ only in letter case are treated as the same file on every volume.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn distinct_write_targets<'a>(paths: impl IntoIterator<Item = &'a str>) -> Result<()> {
     let mut targets = std::collections::HashSet::new();
     for path in paths {
@@ -140,7 +140,7 @@ pub(super) fn distinct_write_targets<'a>(paths: impl IntoIterator<Item = &'a str
 
 /// The file a write to `path` creates when `path` is a link (or a chain of at most 40 links) that
 /// leads to a file that does not exist yet.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dangling_target(path: &str) -> Option<std::path::PathBuf> {
     let mut at = std::path::PathBuf::from(path);
     let mut followed = false;
@@ -202,7 +202,7 @@ pub(crate) fn write_or_return(path: Option<&str>, bytes: &[u8], extra: Value) ->
     Ok(merge(out, extra))
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
 

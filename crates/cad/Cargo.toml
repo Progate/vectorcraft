@@ -32,5 +32,5 @@ serde_json = { workspace = true }
 vectorcraft-text = { workspace = true, features = ["bundled-fonts", "test-fonts"] }
 
 # Writes the R12, R13 and R14 DWG files the import tests read. Left out where craft-dwg leaves it out.
-[target.'cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))'.dev-dependencies]
+[target.'cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))'.dev-dependencies]
 acadrust = { workspace = true }

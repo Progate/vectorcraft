@@ -1,11 +1,11 @@
 //! Installed faces that nothing has loaded yet, read for one search without adding them to the
 //! database (Retype's matching, `vectorcraft_text::retype`).
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::build::make_face;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::face::FontBytes;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::scan::enumerate_faces;
 use super::{Arc, FontDb, FontFace, Path, PathBuf};
 
@@ -25,7 +25,7 @@ impl FontDb {
     /// style, as the font scan cataloged them. Reading the list reads no font file. Empty on wasm,
     /// where no fonts are installed.
     pub fn unloaded_installed_faces(&self) -> Vec<InstalledFace> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // The catalog first: the first scan takes the faces' lock, which a guard held here would block.
             // The bundled faces have no file to read. The catalog lists a bundled face ahead of an
@@ -56,7 +56,7 @@ impl FontDb {
             });
             out
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             vec![]
         }
@@ -67,7 +67,7 @@ impl FontDb {
     /// fork, is longer than `max_len` bytes ([`UnloadedFile::too_long`]) or holds no font. Each face
     /// read has an id of its own, which no loaded face has, and its path is `path`. Empty on wasm.
     pub fn read_unloaded_file(&self, path: &Path, max_len: u64) -> UnloadedFile {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (files, bytes) = if crate::suitcase::is_suitcase(path) {
                 match crate::suitcase::read_fonts_within(path, max_len) {
@@ -92,7 +92,7 @@ impl FontDb {
             }
             UnloadedFile { faces, bytes, too_long: false }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = (path, max_len);
             UnloadedFile::default()
@@ -132,7 +132,7 @@ impl FontDb {
 
 /// The length of the font file at `path`, or of its resource fork for a suitcase font; 0 when it
 /// cannot be read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn file_len(path: &Path) -> u64 {
     match std::fs::metadata(path) {
         Ok(m) if m.len() == 0 => crate::suitcase::fork_len(path),
@@ -143,7 +143,7 @@ fn file_len(path: &Path) -> u64 {
 
 /// The file at `path`, read no further than one byte past `max_len`, with the bytes read: more than
 /// `max_len` when the file is longer. None when it cannot be read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn read_within(path: &Path, max_len: u64) -> Option<(Vec<u8>, u64)> {
     use std::io::Read;
     let mut data = Vec::new();
@@ -153,7 +153,7 @@ fn read_within(path: &Path, max_len: u64) -> Option<(Vec<u8>, u64)> {
 }
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod tests {
     use super::*;
 

@@ -767,7 +767,7 @@ pub(super) fn date_time_label([y, mo, d, h, mi, _]: [i64; 6]) -> String {
 }
 
 /// The local date and time ([`date_time_label`]) and the seconds until the minute ends.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn date_time_now() -> (String, u64) {
     use chrono::{Datelike, Timelike};
     let now = chrono::Local::now();
@@ -783,7 +783,7 @@ fn date_time_now() -> (String, u64) {
 }
 
 /// The web build reads no time zone, so it shows the date and time in UTC.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn date_time_now() -> (String, u64) {
     let secs = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let parts = vectorcraft_doc::metadata::civil(i64::try_from(secs).unwrap_or(i64::MAX));

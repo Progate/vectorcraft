@@ -185,7 +185,7 @@ fn close_screens(p: &Panel, ok: bool) -> bool {
 }
 
 /// Delivers the scripted pick's answer to the panel's pending export.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn finish_pick(p: &Panel) {
     let ctx = p.ctx().clone();
     crate::tests::picks::poll(&mut p.app(), &ctx);
@@ -441,7 +441,7 @@ fn the_preset_menu_saves_changes_and_opens_import_and_export() {
     assert_eq!(picker.requests().len(), 1, "Import Preset… asks for a file");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn export_writes_into_the_picked_folder() {
     let dir = vectorcraft_testkit::TempDir::new("asset-panel");
@@ -460,7 +460,7 @@ fn export_writes_into_the_picked_folder() {
 /// The panel menu's Create Sub-folders and Open Location after Export are check rows, on by
 /// default, that change the settings the panel shares with Export for Screens, and the panel's
 /// Export follows them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_menu_sets_create_subfolders_and_open_location_and_export_follows_them() {
     let dir = vectorcraft_testkit::TempDir::new("asset-panel-menu");
@@ -513,7 +513,7 @@ fn the_menu_sets_create_subfolders_and_open_location_and_export_follows_them() {
 
 /// A folder per format, remembered by Export for Screens or a preset, is used by the panel's Export
 /// too.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn export_uses_a_remembered_folder_per_format() {
     let dir = vectorcraft_testkit::TempDir::new("asset-panel-format");
@@ -761,7 +761,7 @@ fn tiff_panel_preserves_shared_antialias_and_explicit_overrides() {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn tiff_saved_aliases_use_document_defaults_and_explicit_rgb() {
     let dir = vectorcraft_testkit::TempDir::new("asset-tiff-aliases");

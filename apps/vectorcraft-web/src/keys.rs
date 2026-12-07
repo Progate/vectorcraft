@@ -9,7 +9,7 @@
 
 use craft::keymap::Chord;
 // PLAN: assumed path `craft::ui::runtime::commands` for the ui contract's `commands` module.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use craft::ui::runtime::commands;
 use egui::{Key, Modifiers};
 
@@ -34,18 +34,18 @@ pub(crate) fn browser_chord(key: &str, code: &str, modifiers: Modifiers, alt_gra
 
 /// Whether the browser's own action for a key press is cancelled: the keymap in effect, the
 /// user's shortcuts included, binds its chord. Before the first frame nothing is bound.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn kept_from_browser(ctx: &egui::Context, key: &str, code: &str, modifiers: Modifiers, alt_graph: bool) -> bool {
     browser_chord(key, code, modifiers, alt_graph).is_some_and(|chord| commands::holder(ctx, &chord).is_some())
 }
 
 /// The egui context of the running app; empty until the first start fills it, and filled again by
 /// every restart after the graphics were lost.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) type ContextSlot = std::rc::Rc<std::cell::RefCell<Option<egui::Context>>>;
 
 /// The modifiers of a key event as eframe reports them to egui (its `modifiers_from_kb_event`).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn modifiers(e: &web_sys::KeyboardEvent) -> Modifiers {
     Modifiers { alt: e.alt_key(), ctrl: e.ctrl_key(), shift: e.shift_key(), mac_cmd: e.meta_key(), command: e.ctrl_key() || e.meta_key() }
 }
@@ -53,7 +53,7 @@ fn modifiers(e: &web_sys::KeyboardEvent) -> Modifiers {
 /// Whether the app has the keyboard for this event: it went to the canvas, or to the text input
 /// eframe places right after it while a text field has the focus. Elsewhere (the page's body, a
 /// file input) eframe ignores the key, so the browser keeps it.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn to_the_app(e: &web_sys::KeyboardEvent) -> bool {
     use wasm_bindgen::JsCast as _;
     let Some(target) = e.target() else { return false };
@@ -69,7 +69,7 @@ fn to_the_app(e: &web_sys::KeyboardEvent) -> bool {
 /// Cancel the page's default action for [`kept_from_browser`] presses, before eframe's listener
 /// sees the event (it doesn't stop it). The framework cancels no browser default itself, so this
 /// listener stays; it reads the context from `ctx` because it is installed before the first frame.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn keep_app_keys(ctx: ContextSlot) {
     use wasm_bindgen::JsCast as _;
     let Some(window) = web_sys::window() else { return };

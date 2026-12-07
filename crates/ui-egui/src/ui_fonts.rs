@@ -13,11 +13,11 @@ use crate::i18n::{Lang, LangExt};
 pub fn ui_fonts() -> UiFonts<'static> {
     let fonts =
         UiFonts::new(&I18nScripts).craft_faces(vectorcraft_text::CRAFT_FONTS).family(Family::monospace()).family(Family::named(SEMIBOLD).weight(600));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         fonts.on_demand(Arc::new(craft::ui::fonts::SystemCandidates))
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         // The fetcher (`BrowserFetcher`) lives in the web app and is added by the web shell's install.
         fonts.on_demand(Arc::new(craft::ui::fonts::NoCandidates)).served_faces(vectorcraft_text::SERVED_FONTS)

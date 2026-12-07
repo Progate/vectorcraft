@@ -62,7 +62,7 @@ fn build_map(shapes: Vec<po::Shape>, live: bool, gap: f64) -> BuilderMap {
 }
 
 /// Builds the map of `shapes` ([`build_map`]) on a new thread; None when no thread starts.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn_build(shapes: Vec<po::Shape>, live: bool, gap: f64) -> Option<Receiver<BuilderMap>> {
     let (tx, done) = std::sync::mpsc::channel();
     let spawned = std::thread::Builder::new().name("vectorcraft-region-map".into()).spawn(move || {
@@ -73,7 +73,7 @@ fn spawn_build(shapes: Vec<po::Shape>, live: bool, gap: f64) -> Option<Receiver<
 }
 
 /// The web build has no threads.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn spawn_build(_shapes: Vec<po::Shape>, _live: bool, _gap: f64) -> Option<Receiver<BuilderMap>> {
     None
 }
@@ -222,7 +222,7 @@ impl RegionCache {
         }
         let (shapes, outlines) = inputs.unwrap_or_else(|| self.inputs(cx, open_filled_as_closed));
         let segments: usize = shapes.iter().map(|s| s.path.subpaths.iter().map(|sp| sp.segment_count()).sum::<usize>()).sum();
-        if segments > BACKGROUND_SEGMENTS && cfg!(not(target_arch = "wasm32")) {
+        if segments > BACKGROUND_SEGMENTS && cfg!(not(all(target_arch = "wasm32", target_os = "unknown"))) {
             if let Some(done) = spawn_build(shapes.clone(), self.live, self.gap) {
                 self.pending = Some(Pending { key, shapes, outlines, done });
                 return None;

@@ -22,7 +22,7 @@ craft = { workspace = true, features = ["ui", "keymap", "automation", "platform"
 egui = { workspace = true }
 log = { workspace = true }
 
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
 # Image loaders for `src/web.rs`, which builds only for wasm32.
 egui_extras = { workspace = true }
 # `wgpu` pulls egui-wgpu's defaults: WebGPU plus the WebGL2 fallback.

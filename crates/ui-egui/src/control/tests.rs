@@ -1171,7 +1171,7 @@ fn pointer_replies_name_the_key_object() {
 
 /// A Shape Builder click on a large selection merges on another thread: the frames go on, and
 /// the `ui.pointer` reply comes once the merge is applied, with the selection after it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn pointer_reply_waits_for_a_merge_on_another_thread() {
     let (tx, rx) = std::sync::mpsc::channel();

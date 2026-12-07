@@ -7,7 +7,7 @@ use super::{EngineError, Result, Session, Value, bad, json};
 // `file_created`: no file), as is any path once roots are in force without its kind of access.
 
 /// `path` checked for reading against the automation roots in force.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn may_read(path: &str) -> Result<()> {
     #[cfg(test)]
     touch(path);
@@ -260,14 +260,14 @@ pub(crate) fn with_readable_settings_folder(doc: &vectorcraft_doc::Document) -> 
 }
 
 /// `path` checked for writing against the automation roots in force.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn may_write(path: &str) -> Result<()> {
     crate::file_access::check_write(path).map_err(EngineError::Other)
 }
 
 /// [`may_write`], and an error when something other than a regular file is at `path` (a folder):
 /// the check each file of a set gets before the first of them is written.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn may_write_file(path: &str) -> Result<()> {
     may_write(path)?;
     match std::fs::metadata(path) {
@@ -277,10 +277,10 @@ pub(crate) fn may_write_file(path: &str) -> Result<()> {
 }
 
 /// The most a file read during a script command holds, the limit an importer reads.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const SCRIPT_OPEN_MAX_BYTES: usize = vectorcraft_plugins::import::MAX_INPUT_BYTES;
 /// The error of a file past [`SCRIPT_OPEN_MAX_BYTES`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const SCRIPT_OPEN_TOO_LARGE: &str = "file exceeds 128 MiB";
 
 thread_local! {
@@ -300,13 +300,13 @@ pub(crate) fn with_read_limit<T>(max: usize, f: impl FnOnce() -> T) -> T {
     f()
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 thread_local! {
     /// The paths [`read_file`] has read on this thread, in order.
     pub(crate) static FILES_READ: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn read_file(path: &str) -> Result<Vec<u8>> {
     use std::io::Read;
     may_read(path)?;
@@ -350,7 +350,7 @@ pub(crate) fn read_file(path: &str) -> Result<Vec<u8>> {
 
 /// The first `max` bytes of the file at `path` (all of it when it is shorter). Anything but a
 /// regular file (a folder, a pipe, a device) is refused, also through a link.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn read_file_head(path: &str, max: usize) -> Result<Vec<u8>> {
     use std::io::Read;
     may_read(path)?;
@@ -362,7 +362,7 @@ pub(crate) fn read_file_head(path: &str, max: usize) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
     // Work that stops early for a cancel can leave a truncated result: none of it is written.
     vectorcraft_doc::cancel::check()?;
@@ -376,7 +376,7 @@ pub(crate) fn write_file(path: &str, bytes: &[u8]) -> Result<()> {
 /// checked again as it is opened, and the file goes into that open folder
 /// ([`vectorcraft_format::write_atomic_checked`]): a folder on the path that is replaced after the
 /// check does not redirect the write.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_checked(path: &str, fill: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>) -> std::io::Result<()> {
     let path = std::path::Path::new(path);
     if !crate::file_access::writes_checked() {
@@ -395,7 +395,7 @@ fn write_checked(path: &str, fill: impl FnOnce(&mut std::fs::File) -> std::io::R
 
 /// The error writing `path` failed with: [`EngineError::Cancelled`] for work canceled before the
 /// file was put in place ([`vectorcraft_format::write_atomic_with`]), otherwise the path and the reason.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_error(path: &str, error: std::io::Error) -> EngineError {
     if error.get_ref().is_some_and(|e| e.is::<vectorcraft_doc::cancel::Cancelled>()) {
         return EngineError::Cancelled;
@@ -404,7 +404,7 @@ fn write_error(path: &str, error: std::io::Error) -> EngineError {
 }
 
 /// [`write_file`] with what `fill` writes into the file (a save streamed into it).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn write_file_with(path: &str, fill: &mut dyn FnMut(&mut dyn std::io::Write) -> std::io::Result<()>) -> Result<()> {
     vectorcraft_doc::cancel::check()?;
     may_write(path)?;
@@ -418,14 +418,14 @@ pub fn write_save_file(path: &str, bytes: &[u8]) -> Result<()> {
 }
 
 /// [`write_save_file`] for a streamed save.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn write_save_file_with(path: &str, fill: &mut dyn FnMut(&mut dyn std::io::Write) -> std::io::Result<()>) -> Result<()> {
     vectorcraft_doc::cancel::check()?;
     may_write(path)?;
     write_checked(path, |f| fill(f)).map_err(|e| save_write_error(path, e))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn save_write_error(path: &str, error: std::io::Error) -> EngineError {
     if !vectorcraft_format::read_only_location(&error) {
         return write_error(path, error);
@@ -433,12 +433,12 @@ pub(super) fn save_write_error(path: &str, error: std::io::Error) -> EngineError
     EngineError::ReadOnlyLocation(format!("{path}: {error}"))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn write_save_file_with(path: &str, fill: &mut dyn FnMut(&mut dyn std::io::Write) -> std::io::Result<()>) -> Result<()> {
     write_file_with(path, fill)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn create_dir(path: &str) -> Result<()> {
     may_write(path)?;
     std::fs::create_dir_all(path).map_err(|e| EngineError::Other(format!("{path}: {e}")))
@@ -446,7 +446,7 @@ pub(crate) fn create_dir(path: &str) -> Result<()> {
 
 /// Write `bytes` to a new file at `path`. A file already at `path` is an error and is never
 /// replaced. When the write fails part way, the file it started is removed.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn write_new_file(path: &str, bytes: &[u8]) -> Result<()> {
     use std::io::Write as _;
     may_write(path)?;
@@ -462,11 +462,11 @@ pub(crate) fn write_new_file(path: &str, bytes: &[u8]) -> Result<()> {
 }
 
 /// The highest number [`copy_new`] gives a copy's name (`Name 99.png`).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_COPY_NUMBER: u32 = 99;
 
 /// Where [`copy_new`] put a file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) enum Placed {
     /// Copied to this new file.
     Copied(std::path::PathBuf),
@@ -480,7 +480,7 @@ pub(crate) enum Placed {
 /// file and its metadata), which is kept. When `create` fails with `AlreadyExists` (the name was
 /// taken meanwhile), it tries the next name. `None` when no name is free or holds the same
 /// contents; a name whose metadata can't be read counts as taken.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn copy_new(
     from: &std::path::Path,
     dir: &std::path::Path,
@@ -517,7 +517,7 @@ pub(super) fn file_list(_: &mut Session, p: &Value) -> Result<Value> {
 
 /// The entries of folder `path`, sorted by name: at most `max`, and whether there were more. A
 /// link isn't followed: its target may lie outside the automation roots.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn list_dir(path: &str, max: usize) -> Result<(Vec<Value>, bool)> {
     may_read(path)?;
     let dir = std::fs::read_dir(path).map_err(|e| EngineError::Other(format!("{path}: {e}")))?;
@@ -543,14 +543,14 @@ pub(crate) fn list_dir(path: &str, max: usize) -> Result<(Vec<Value>, bool)> {
     Ok((entries.into_iter().map(|(_, v)| v).collect(), truncated))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn list_dir(_: &str, _: usize) -> Result<(Vec<Value>, bool)> {
     Err(EngineError::Other("no file system here".into()))
 }
 
 /// A file's size (bytes) and modification time (ms since the Unix epoch, when the file system
 /// keeps one); `None` when there is no file at `path` (or automation may not read it).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn file_stamp(path: &str) -> Option<(u64, Option<u64>)> {
     let m = file_metadata(path).filter(std::fs::Metadata::is_file)?;
     let modified = m.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64);
@@ -559,27 +559,27 @@ pub(crate) fn file_stamp(path: &str) -> Option<(u64, Option<u64>)> {
 
 /// When the file at `path` was created (ms since the Unix epoch), when the file system keeps it
 /// (and automation may read it).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn file_created(path: &str) -> Option<u64> {
     let t = file_metadata(path)?.created().ok()?;
     t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_millis() as u64)
 }
 
 /// The file system's metadata of `path`, following links (when automation may read it).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn file_metadata(path: &str) -> Option<std::fs::Metadata> {
     may_read(path).ok()?;
     std::fs::metadata(path).ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn file_created(_: &str) -> Option<u64> {
     None
 }
 
 /// `path` made absolute against the working directory (as given when absolute already, or when
 /// that fails).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn absolute_path(path: &str) -> String {
     if std::path::Path::new(path).is_absolute() {
         return path.to_string();
@@ -723,52 +723,52 @@ pub(crate) fn share_of(document: &str, final_path: impl FnOnce(&str) -> Option<s
     Some(format!(r"\\{unc}\{name}"))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn file_stamp(_: &str) -> Option<(u64, Option<u64>)> {
     None
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn absolute_path(path: &str) -> String {
     path.to_string()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn no_fs(path: &str) -> EngineError {
     EngineError::Other(format!("{path}: no file system here (pass dataBase64 to open; omit the path to get dataBase64)"))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn read_file(path: &str) -> Result<Vec<u8>> {
     Err(no_fs(path))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn read_file_head(path: &str, _: usize) -> Result<Vec<u8>> {
     Err(no_fs(path))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn write_file(path: &str, _: &[u8]) -> Result<()> {
     Err(no_fs(path))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn write_file_with(path: &str, _: &mut dyn FnMut(&mut dyn std::io::Write) -> std::io::Result<()>) -> Result<()> {
     Err(no_fs(path))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn create_dir(path: &str) -> Result<()> {
     Err(no_fs(path))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn write_new_file(path: &str, _: &[u8]) -> Result<()> {
     Err(no_fs(path))
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use super::*;
     use crate::file_access::{AutomationRoots, confine};

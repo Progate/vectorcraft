@@ -567,7 +567,7 @@ fn run(r: &mut Renderer, mut job: Job) {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod workers {
     use std::sync::mpsc::{Sender, channel};
     use std::sync::{Arc, LazyLock, Mutex};
@@ -626,7 +626,7 @@ fn schedule(job: Job) {
             return run_here(job);
         }
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let job = match workers::submit(Box::new(job)) {
         Ok(()) => return,
         Err(job) => *job,

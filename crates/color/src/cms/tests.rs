@@ -328,7 +328,7 @@ fn bad_icc_rejected() {
 /// A profile file is read and registered as its bytes are: a missing file is an I/O error naming
 /// the path, a file that is not a profile is refused as one, and a file holding a built-in
 /// profile is refused for its name.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn loads_icc_files_and_refuses_bad_ones() {
     let dir = std::env::temp_dir().join(format!("vectorcraft-color-icc-{}", std::process::id()));

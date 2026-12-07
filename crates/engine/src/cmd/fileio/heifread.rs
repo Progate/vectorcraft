@@ -277,12 +277,12 @@ mod decoder {
             match ctx.grid(id)? {
                 Some((grid, tiles)) => {
                     // The tiles decode in parallel on native, as heic-rs's own decode does.
-                    #[cfg(not(target_arch = "wasm32"))]
+                    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
                     let frames = {
                         use rayon::prelude::*;
                         tiles.par_iter().map(|&t| coded(ctx, t)).collect::<heic_rs::Result<Vec<_>>>()?
                     };
-                    #[cfg(target_arch = "wasm32")]
+                    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
                     let frames = tiles.iter().map(|&t| coded(ctx, t)).collect::<heic_rs::Result<Vec<_>>>()?;
                     heic_rs::grid::compose(&grid, &frames, max_pixels)
                 }

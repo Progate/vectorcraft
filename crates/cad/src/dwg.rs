@@ -16,7 +16,7 @@ use web_time::Instant;
 pub use craft_dwg::{Unwritten, WORKER_ARG, allow_in_process, use_own_worker};
 
 /// Whether this build decodes DWG drawings. Web builds and FreeBSD on 64-bit ARM have no DWG decoder.
-pub const DECODES: bool = !cfg!(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")));
+pub const DECODES: bool = !cfg!(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")));
 
 /// The worker argument after [`WORKER_ARG`] that gives its deadline in milliseconds since the UNIX epoch
 /// ([`use_own_worker_for`]).
@@ -50,14 +50,14 @@ pub fn serve_if_asked() -> Option<i32> {
 /// `limit` leaves no conversion running. If this program's path can't be found, or the deadline
 /// can't be written, the worker setting does not change. Web builds have no worker.
 pub fn use_own_worker_for(limit: std::time::Duration) {
-    #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+    #[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
     if let Ok(program) = std::env::current_exe()
         && let Some(until) = std::time::SystemTime::now().checked_add(limit).and_then(|until| until.duration_since(std::time::UNIX_EPOCH).ok())
         && let Ok(millis) = u64::try_from(until.as_millis())
     {
         craft_dwg::worker::use_worker(program, vec![WORKER_ARG.into(), WORKER_UNTIL_ARG.into(), millis.to_string().into()]);
     }
-    #[cfg(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64")))]
+    #[cfg(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64")))]
     let _ = limit;
 }
 

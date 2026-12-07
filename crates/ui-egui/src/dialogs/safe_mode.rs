@@ -36,7 +36,7 @@ fn enable_key(k: usize) -> String {
 /// launch that stopped while plug-ins were loading → those plug-ins, for [`after_start`]. With
 /// `flag` nothing is asked, and the plug-ins stay pending (`plugin.safeMode`'s `pendingItems`): the
 /// next launch asks about them.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn begin_launch(marker_dir: Option<&std::path::Path>, flag: bool) -> Vec<Item> {
     let stopped = marker_dir.map(safe_mode::begin_launch).unwrap_or_default();
     if flag {
@@ -50,7 +50,7 @@ pub fn begin_launch(marker_dir: Option<&std::path::Path>, flag: bool) -> Vec<Ite
 }
 
 /// The app is quitting normally: its launch marker goes.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn end_launch() {
     safe_mode::end_launch();
 }

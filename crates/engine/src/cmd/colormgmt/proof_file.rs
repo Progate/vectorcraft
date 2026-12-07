@@ -26,7 +26,7 @@ pub const MAX_FILE: usize = 64 << 10;
 /// The most setups `view.proofSetup.list` lists.
 pub const MAX_LISTED: usize = 100;
 /// The most folder entries `view.proofSetup.list` looks at, setup files or not.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_SCANNED: usize = 100_000;
 /// The longest `name`, in characters.
 const MAX_NAME: usize = 100;
@@ -41,7 +41,7 @@ impl Session {
 
     /// The saved proof setups' folder ([`Session::attach_proof_setups`]); none on the web.
     pub fn proof_setup_dir(&self) -> Option<&std::path::Path> {
-        self.proof_setup_dir.as_deref().filter(|_| !cfg!(target_arch = "wasm32"))
+        self.proof_setup_dir.as_deref().filter(|_| !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
     }
 
     /// How many proof setup files `view.proofSetup.save` wrote in this session; the menus list the
@@ -239,14 +239,14 @@ pub(super) fn list(s: &mut Session, _: &Value) -> Result<Value> {
 }
 
 /// The web keeps no saved setups ([`Session::proof_setup_dir`]).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn listed(_: &std::path::Path) -> Result<Option<Value>> {
     Ok(None)
 }
 
 /// The listing of the Proof Setups folder `dir`, as `view.proofSetup.list` gives it; `None` for a
 /// request that may not read it. The app calls it on another thread, without a session.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn listed(dir: &std::path::Path) -> Result<Option<Value>> {
     const C: &str = "view.proofSetup.list";
     let folder = dir.to_string_lossy().into_owned();

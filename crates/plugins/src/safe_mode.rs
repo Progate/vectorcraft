@@ -439,7 +439,7 @@ struct Running {
     items: Vec<(u64, Item)>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Running {
     /// The items this launch's marker names: the items still loading, oldest first, each plug-in
     /// once, at most [`MAX_MARKER_ITEMS`]; with none loading, [`previous`].
@@ -467,14 +467,14 @@ pub struct Loading(u64);
 /// Writes this launch's marker naming the items [`Running::pending`] gives, while holding the lock
 /// on the items still loading, so two threads' writes land in the order of their changes.
 fn refresh() {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     marker::write(&LOADING.lock().unwrap_or_else(|e| e.into_inner()).pending());
 }
 
 /// The marker's content naming `items` (none: nothing is loading), each cut as a stored item is,
 /// at most [`MAX_MARKER_ITEMS`]: the first as `item`, and all of them as `items` when there are
 /// several.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn marker_bytes(items: &[Item]) -> Vec<u8> {
     let items: Vec<Item> = items.iter().cloned().filter_map(Item::bounded).take(MAX_MARKER_ITEMS).collect();
     let mut v = json!({"format": MARKER_FORMAT, "version": MARKER_VERSION, "item": items.first()});
@@ -514,7 +514,7 @@ fn read_marker(bytes: &[u8]) -> Option<Vec<Item>> {
     Some(items)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub use marker::{begin_launch, end_launch};
 
 /// Adds `item` to the items still loading and writes this launch's marker naming them (no marker:
@@ -524,7 +524,7 @@ pub fn loading(item: &Item) -> Loading {
     let token = running.next;
     running.next = running.next.wrapping_add(1);
     running.items.push((token, item.clone()));
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     marker::write(&running.pending());
     Loading(token)
 }
@@ -534,11 +534,11 @@ pub fn loading(item: &Item) -> Loading {
 pub fn loaded(token: Loading) {
     let mut running = LOADING.lock().unwrap_or_else(|e| e.into_inner());
     running.items.retain(|(t, _)| *t != token.0);
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     marker::write(&running.pending());
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod marker {
     use std::fs::File;
     use std::io::{Read, Write};

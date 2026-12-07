@@ -91,7 +91,7 @@ same-file = "1.0.6"
 windows-native-keyring-store = "1.1"
 
 # The tiles of a HEIC photo decode in parallel on native; wasm stays single-threaded.
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 heic-rs = { version = "=0.1.4", default-features = false, features = ["std", "parallel"], optional = true }
 rayon = { version = "1.12", optional = true }
 # Language packs (packs.rs): the shared font store installs them and finds its folder. Already in

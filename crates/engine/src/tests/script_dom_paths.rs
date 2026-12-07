@@ -1625,7 +1625,7 @@ fn a_kept_batch_ends_the_empty_path_closed_setting_even_when_it_removes_its_poin
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_dataset_row_keeps_the_empty_path_closed_setting() {
     let mut s = Session::new();

@@ -344,7 +344,7 @@ impl Session {
 
     /// The folder of the scripts' data folders ([`Session::attach_script_data`]); none on the web.
     pub fn script_data_dir(&self) -> Option<&std::path::Path> {
-        self.script_data_dir.as_deref().filter(|_| !cfg!(target_arch = "wasm32"))
+        self.script_data_dir.as_deref().filter(|_| !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
     }
 
     /// Have listings of the Scripts and Startup Scripts folders measure their time with `clock`
@@ -361,7 +361,7 @@ impl Session {
 
     /// The Scripts folder ([`Session::attach_scripts_dir`]); none on the web, which has no folders.
     pub fn scripts_dir(&self) -> Option<&std::path::Path> {
-        self.scripts_dir.as_deref().filter(|_| !cfg!(target_arch = "wasm32"))
+        self.scripts_dir.as_deref().filter(|_| !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
     }
 
     /// The last run's report ([`Session::script_report`]) as a reply shows it: under automation read
@@ -438,7 +438,7 @@ impl Session {
 
     /// The Startup Scripts folder ([`Session::attach_startup_scripts_dir`]); none on the web.
     pub fn startup_scripts_dir(&self) -> Option<&std::path::Path> {
-        self.startup_scripts_dir.as_deref().filter(|_| !cfg!(target_arch = "wasm32"))
+        self.startup_scripts_dir.as_deref().filter(|_| !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
     }
 
     /// Why `script.startup.run` runs nothing now: `off` (the `runStartupScripts` preference),

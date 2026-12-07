@@ -155,7 +155,7 @@ impl<T: Send + 'static> Loads<T> {
             return;
         }
         self.begun = true;
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             // The web build has no threads: each job runs here, in order.
             let jobs: Vec<_> = self.pool.lock().queue.drain(..).collect();
             for (i, job) in jobs {

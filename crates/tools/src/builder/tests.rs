@@ -3769,7 +3769,7 @@ fn live_paint_selection_options_set_the_highlight() {
 
 /// A press while a Fill Area hover search runs on another thread waits for that search only: no
 /// search starts for where the pointer moved meanwhile, and the press finds its own area.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn fill_area_press_does_not_search_a_hover_position_it_passed() {
     let mut d = Document::new(800.0, 600.0);

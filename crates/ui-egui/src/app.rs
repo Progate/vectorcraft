@@ -136,7 +136,7 @@ impl VectorcraftApp {
                 view_sized_bounds: None,
                 web_patch_renderer: None,
                 reused: None,
-                waits_for_still: cfg!(target_arch = "wasm32"),
+                waits_for_still: cfg!(all(target_arch = "wasm32", target_os = "unknown")),
                 still: None,
                 fill: None,
                 fill_worker: None,
@@ -225,7 +225,7 @@ impl VectorcraftApp {
             pointer_waits: Vec::new(),
             context: 0,
             ui_ctx: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             updates_rt: Default::default(),
             frame_rate: Default::default(),
             hover_doc: None,
@@ -255,7 +255,7 @@ impl VectorcraftApp {
             trace_runs: Default::default(),
             concept_runs: Default::default(),
             retype_runs: Default::default(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             language_packs: Default::default(),
             recovery: Default::default(),
             closing: None,
@@ -299,7 +299,7 @@ impl VectorcraftApp {
             touch_screen: false,
             automation_roots: None,
             confined_drop: None,
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             agents: None,
             pending_plugin_install: None,
             pending_profile_open: None,
@@ -337,7 +337,7 @@ impl VectorcraftApp {
     /// Lets agents into this window while the ArtCraft Launcher's switch names VectorCraft
     /// ([`crate::agents`]): their requests, the input they inject and the saves they start read and
     /// write only inside the agent folders, as with [`Self::with_automation_roots`].
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn with_agents(mut self, agents: crate::agents::Agents) -> Self {
         self.agents = Some(Box::new(agents));
         self.check_file_services();
@@ -663,11 +663,11 @@ impl VectorcraftApp {
                 None => ctx.request_repaint(),
             }
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.tick_link_updates(ctx, now);
         // The web app has no link watch worker and no files to read: View › Show Missing Links
         // marks again here whenever the art changed, so artwork shown or restored is marked too.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         if self.session.mark_missing_links_in_place() {
             ctx.request_repaint();
         }
@@ -691,7 +691,7 @@ impl VectorcraftApp {
         }
         crate::keymap::note_os(ctx);
         prefs_dialog::apply_runtime(self, ctx);
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         crate::agents::sync(self, ctx);
         self.run_control(ctx);
         // Plug-ins loading on other threads since launch install as their loads finish; until then

@@ -26,7 +26,7 @@ impl VectorcraftApp {
     ///
     /// [`FONT_INSTALL_POLL`]: crate::state::FONT_INSTALL_POLL
     pub(super) fn watch_fonts(&mut self, ctx: &egui::Context) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let (ctx, changed) = (ctx.clone(), std::sync::Arc::clone(&self.fonts_changed));
             let watch = vectorcraft_text::FontDb::global().catalog().watch(crate::state::FONT_INSTALL_POLL, move |_| {
@@ -35,7 +35,7 @@ impl VectorcraftApp {
             });
             self.font_watch = Some(watch);
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = ctx;
     }
 

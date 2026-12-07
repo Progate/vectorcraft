@@ -1319,9 +1319,9 @@ fn glyph_categories(_: &mut Session, p: &Value) -> Result<Value> {
 
 pub(crate) fn rescan(s: &mut Session, _: &Value) -> Result<Value> {
     let db = vectorcraft_text::FontDb::global();
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let faces = db.load_system_fonts();
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let faces = 0;
     // The canvas redraws type in the fonts available now (renderers lay it out again when the
     // fonts change), and the bounds follow, also of the type in opacity masks and in the art of
@@ -1363,7 +1363,7 @@ mod tests {
         let dir = std::env::temp_dir().join("vectorcraft-fonts-folder-pref");
         s.execute("prefs.set", &json!({"key": "fontsFolder", "value": format!("  {}  ", dir.display())})).unwrap();
         assert_eq!(vectorcraft_text::user_font_dirs(), std::slice::from_ref(&dir));
-        if !cfg!(target_arch = "wasm32") {
+        if !cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             assert!(vectorcraft_text::system_font_dirs().contains(&dir));
         }
         s.execute("prefs.set", &json!({"key": "fontsFolder", "value": ""})).unwrap();

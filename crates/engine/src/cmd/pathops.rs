@@ -1063,11 +1063,11 @@ fn offset_path(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// The threads [`offset_path`] works on: the logical CPUs, or one on the web.
 fn offset_threads() -> usize {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         1
     }
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         std::thread::available_parallelism().map_or(1, std::num::NonZero::get)
     }

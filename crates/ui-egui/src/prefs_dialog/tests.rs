@@ -1592,7 +1592,7 @@ fn reset_all_warning_dialogs_turns_a_dismissed_warning_back_on() {
 
 /// Preferences › AI Integrations (desktop): the page is there while the window has an agents link, it opens by
 /// name, and OK saves an edited agent setting through `prefs.agents` instead of `prefs.set`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn ai_integrations_page_saves_the_agent_settings_on_ok() {
     use craft::automation::agents::{AgentSettings, AgentSwitch};
@@ -1619,7 +1619,7 @@ fn ai_integrations_page_saves_the_agent_settings_on_ok() {
 /// Once input injected through the control channel has reached the open window, OK does not save agent settings
 /// changed in it while it stays open: an edit made there (such as a folder typed on AI Integrations that lands in a
 /// later pass) is undone and OK says why. In a window the person opens again, OK saves what they enter.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn ok_does_not_save_agent_settings_edited_while_automation_drove_the_window() {
     use craft::automation::ControlRequest;
@@ -1667,7 +1667,7 @@ fn ok_does_not_save_agent_settings_edited_while_automation_drove_the_window() {
 }
 
 /// An OK a control request sends saves no agent setting the person changed, and leaves their edit in the window.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn ok_sent_by_automation_keeps_the_persons_agent_edit_unsaved_in_the_window() {
     use craft::automation::agents::{AgentSettings, AgentSwitch};
@@ -1695,7 +1695,7 @@ fn ok_sent_by_automation_keeps_the_persons_agent_edit_unsaved_in_the_window() {
 
 /// OK sends only the agent settings changed in the window: one changed through `prefs.agents` while Preferences is
 /// open keeps its new value.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn ok_keeps_an_agent_setting_changed_while_preferences_is_open() {
     use craft::automation::agents::{AgentSettings, AgentSwitch};

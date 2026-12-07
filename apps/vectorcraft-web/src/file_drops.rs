@@ -35,7 +35,7 @@ impl FileDrops {
     }
 }
 
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 mod tests {
     use std::path::Path;
     use std::sync::Arc;

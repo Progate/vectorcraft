@@ -426,7 +426,7 @@ pub fn icc_bytes(name: &str) -> Result<Arc<[u8]>, CmsError> {
 }
 
 /// Load a `.icc`/`.icm` file from disk (native only).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn load_icc_file(path: &std::path::Path) -> Result<ProfileInfo, CmsError> {
     let bytes = std::fs::read(path).map_err(|e| CmsError::Io(format!("{}: {e}", path.display())))?;
     register_icc(&bytes, None)

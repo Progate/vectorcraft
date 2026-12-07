@@ -288,13 +288,13 @@ fn a_file_that_is_not_an_image_is_refused_before_placing() {
 }
 
 /// How many times the engine read the file at `path` on this thread since the last call.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn reads_of(path: &Path) -> usize {
     let path = path.to_string_lossy();
     crate::cmd::fileio::FILES_READ.with(|r| r.take().iter().filter(|p| plain_path(p) == path).count())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn placing_or_relinking_from_a_script_reads_the_file_once() {
     let base = folder("read-once");

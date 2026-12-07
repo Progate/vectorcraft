@@ -60,7 +60,7 @@ fn lines(wheel: &Wheel, line: f32) -> f32 {
 fn fine(wheel: &Wheel, lines: f32) -> bool {
     match wheel.source {
         WheelSource::Trackpad | WheelSource::Momentum => true,
-        WheelSource::Unknown if wheel.unit == WheelUnit::Point => !cfg!(target_arch = "wasm32"),
+        WheelSource::Unknown if wheel.unit == WheelUnit::Point => !cfg!(all(target_arch = "wasm32", target_os = "unknown")),
         WheelSource::Unknown => (lines - lines.round()).abs() >= LINE_SLACK,
         _ => false,
     }

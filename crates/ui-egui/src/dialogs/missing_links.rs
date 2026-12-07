@@ -295,7 +295,7 @@ impl StackDialog for MissingLinksDialog {
 /// Update Links not asking, the line about the missing files comes first and the line about the
 /// modified ones is the first of the notes.
 pub fn after_open(app: &mut VectorcraftApp, r: &Value, notes: Vec<String>) {
-    after_open_for(app, r, notes, cfg!(target_arch = "wasm32"));
+    after_open_for(app, r, notes, cfg!(all(target_arch = "wasm32", target_os = "unknown")));
 }
 
 fn after_open_for(app: &mut VectorcraftApp, r: &Value, mut notes: Vec<String>, web: bool) {
@@ -336,7 +336,7 @@ fn unreadable_status(n: usize) -> String {
 /// missing ones get a line there; without Update Links: Ask When Modified the modified ones get a
 /// line instead of the offer.
 pub(crate) fn questions(app: &VectorcraftApp, r: &Value) -> (Vec<String>, Vec<Value>, Vec<Value>) {
-    questions_for(app, r, cfg!(target_arch = "wasm32"))
+    questions_for(app, r, cfg!(all(target_arch = "wasm32", target_os = "unknown")))
 }
 
 fn questions_for(app: &VectorcraftApp, r: &Value, web: bool) -> (Vec<String>, Vec<Value>, Vec<Value>) {
@@ -404,7 +404,7 @@ fn ask_update(app: &mut VectorcraftApp, ids: Vec<Value>) -> Option<String> {
 
 /// The same offer for linked files another app changed while the document is open
 /// ([`vectorcraft_engine::link_watch`]).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn ask_update_changed(app: &mut VectorcraftApp, ids: Vec<Value>) {
     let status =
         ask(app, ids, "{n} linked image changed on disk. Show the new version?", "{n} linked images changed on disk. Show the new versions?");
@@ -847,7 +847,7 @@ mod tests {
         ignore(&mut app);
         assert_eq!((app.ui.status.clone(), &app.ui.status_notes), (changed_on_disk_status(1), &None));
 
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             crate::io::show_opened(&mut app, None, vec!["a note".to_string(), "another note".to_string()]);
             ask_update_changed(&mut app, vec![json!(2)]);
@@ -1029,7 +1029,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn accepting_a_modified_link_offer_does_not_update_another_drawing() {
         let dir = std::env::temp_dir().join(format!("vectorcraft-modified-switch-{}", std::process::id()));

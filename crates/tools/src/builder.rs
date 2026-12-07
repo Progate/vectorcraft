@@ -33,7 +33,7 @@ mod live_paint;
 mod lookup;
 mod map;
 
-#[cfg(all(feature = "testing", not(target_arch = "wasm32")))]
+#[cfg(all(feature = "testing", not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub mod testing;
 
 use cache::{BACKGROUND_SEGMENTS, CacheKey, RegionCache};
@@ -261,7 +261,7 @@ struct PendingMerge {
 }
 
 /// Computes [`merge_geometry`] on a new thread; None when no thread starts.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn_merge(map: Arc<BuilderMap>, touched: Touched, gap: f64, inputs: Vec<MergeInput>) -> Option<Receiver<MergeGeometry>> {
     let (tx, done) = std::sync::mpsc::channel();
     #[cfg(feature = "testing")]
@@ -278,7 +278,7 @@ fn spawn_merge(map: Arc<BuilderMap>, touched: Touched, gap: f64, inputs: Vec<Mer
 }
 
 /// The web build has no threads: the merge runs in the command.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn spawn_merge(_map: Arc<BuilderMap>, _touched: Touched, _gap: f64, _inputs: Vec<MergeInput>) -> Option<Receiver<MergeGeometry>> {
     None
 }
@@ -330,7 +330,7 @@ impl ShapeBuilderTool {
     /// did not (small selections, the web build), and the command computes it.
     fn start_merge(&mut self, cx: &ToolContext, params: &Value) -> bool {
         let key = RegionCache::key_for(cx, self.opts.open_filled_as_closed);
-        if cfg!(target_arch = "wasm32") || params.get("splitStroke").is_some() || self.cache.key.as_ref() != Some(&key) {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || params.get("splitStroke").is_some() || self.cache.key.as_ref() != Some(&key) {
             return false;
         }
         let map = Arc::clone(&self.cache.map);

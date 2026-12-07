@@ -32,7 +32,7 @@ impl GrantKey {
     }
 
     /// A new key from the system's random source.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn random() -> Result<Self, KeyStoreError> {
         let mut bytes = [0u8; KEY_LEN];
         getrandom::fill(&mut bytes).map_err(|e| KeyStoreError(format!("no random numbers ({e})")))?;
@@ -40,7 +40,7 @@ impl GrantKey {
     }
 
     /// The browser keeps no grants file.
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     pub fn random() -> Result<Self, KeyStoreError> {
         Err(KeyStoreError("there is no key store".into()))
     }
@@ -142,7 +142,7 @@ pub fn keep_grant_keys_in_memory() {
 /// Keep the key in the system's key store: Keychain on macOS, Credential Manager on Windows, the
 /// Secret Service on Linux and the BSDs, as the generic secret `hmac-sha256-v1` of the service
 /// `org.storytold.vectorcraft.plugin-grants`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn use_os_grant_keys() {
     set_grant_key_store(Some(Arc::new(OsGrantKeys::default())));
 }
@@ -194,13 +194,13 @@ pub(crate) fn set_current_generation(folder: &Path, generation: u64) -> Result<(
 }
 
 /// The start of every MAC input: what it is a MAC of, and the version of the file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const DOMAIN: &[u8] = b"VectorCraft plug-in grants v1\0";
 
 /// The MAC of `grants` (the grants list as compact JSON) at `generation` in the plug-in store whose
 /// folder is `folder` ([`super::plugin_store_key`]), made with `key`. The folder and the generation
 /// go in with their lengths first.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn mac_of(key: &GrantKey, folder: &Path, generation: u64, grants: &[u8]) -> Option<hmac::Hmac<sha2::Sha256>> {
     use hmac::Mac;
     let mut mac = hmac::Hmac::<sha2::Sha256>::new_from_slice(&key.0).ok()?;
@@ -216,7 +216,7 @@ fn mac_of(key: &GrantKey, folder: &Path, generation: u64, grants: &[u8]) -> Opti
 }
 
 /// The MAC of `grants` at `generation` in `folder` with `key`, as 64 lower-case hexadecimal digits.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn sign(key: &GrantKey, folder: &Path, generation: u64, grants: &[u8]) -> Option<String> {
     use hmac::Mac;
     Some(mac_of(key, folder, generation, grants)?.finalize().into_bytes().iter().map(|b| format!("{b:02x}")).collect())
@@ -224,7 +224,7 @@ pub(crate) fn sign(key: &GrantKey, folder: &Path, generation: u64, grants: &[u8]
 
 /// Whether `tag` is the whole MAC of `grants` at `generation` in `folder` with `key` ([`sign`]),
 /// compared in constant time; a shorter or longer tag is not.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn verify(key: &GrantKey, folder: &Path, generation: u64, grants: &[u8], tag: &str) -> bool {
     use hmac::Mac;
     let Some(tag) = from_hex(tag) else { return false };
@@ -232,20 +232,20 @@ pub(crate) fn verify(key: &GrantKey, folder: &Path, generation: u64, grants: &[u
 }
 
 /// The browser keeps no grants file.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn sign(_: &GrantKey, _: &Path, _: u64, _: &[u8]) -> Option<String> {
     None
 }
 
 /// The browser keeps no grants file.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(crate) fn verify(_: &GrantKey, _: &Path, _: u64, _: &[u8], _: &str) -> bool {
     false
 }
 
 /// The bytes written as lower-case hexadecimal digits in `tag`, at most twice [`KEY_LEN`] of them;
 /// `None` for anything else.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn from_hex(tag: &str) -> Option<Vec<u8>> {
     let digits = tag.as_bytes();
     let (pairs, rest) = digits.as_chunks::<2>();
@@ -263,7 +263,7 @@ fn from_hex(tag: &str) -> Option<Vec<u8>> {
 /// The system's key store, through `keyring-core` and the store crate of the platform. The key is
 /// read from the store each time it is needed. The key and the generations are kept as lower-case
 /// hexadecimal text, since some stores (KDE Wallet behind the Secret Service) keep only UTF-8.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct OsGrantKeys {
     /// Held while a key is kept, so that the threads of the process that make the first key at the
     /// same time keep one.
@@ -277,14 +277,14 @@ struct OsGrantKeys {
     connect: fn() -> Result<Arc<keyring_core::CredentialStore>, keyring_core::Error>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for OsGrantKeys {
     fn default() -> Self {
         OsGrantKeys { making: Mutex::default(), store: Mutex::default(), connect }
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl OsGrantKeys {
     const SERVICE: &str = "org.storytold.vectorcraft.plugin-grants";
     const ACCOUNT: &str = "hmac-sha256-v1";
@@ -342,7 +342,7 @@ impl OsGrantKeys {
 /// A connection to the system's key store: Keychain on macOS, Credential Manager on Windows, the
 /// Secret Service on Linux and the BSDs. The same stores, made the same way, that `keyring` 4.2
 /// uses, so entries it kept are read.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn connect() -> Result<Arc<keyring_core::CredentialStore>, keyring_core::Error> {
     #[cfg(target_os = "macos")]
     {
@@ -364,12 +364,12 @@ fn connect() -> Result<Arc<keyring_core::CredentialStore>, keyring_core::Error> 
 }
 
 /// `bytes` as lower-case hexadecimal digits.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl GrantKeyStore for OsGrantKeys {
     /// Read from the key store each time, so that a key removed or replaced there is not used.
     fn key(&self) -> Result<Option<GrantKey>, KeyStoreError> {
@@ -424,7 +424,7 @@ impl GrantKeyStore for OsGrantKeys {
 /// dropped, waiting while another process holds it: `%LOCALAPPDATA%` on Windows, the temporary
 /// folder on macOS, `$XDG_RUNTIME_DIR` elsewhere. An error when there is no such folder or the file
 /// can't be locked: no key is made then.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn creation_lock() -> Result<std::fs::File, KeyStoreError> {
     #[cfg(windows)]
     let (dir, variable) = (std::env::var_os("LOCALAPPDATA"), "%LOCALAPPDATA%");
@@ -446,7 +446,7 @@ fn creation_lock() -> Result<std::fs::File, KeyStoreError> {
 }
 
 /// What a key store error says, without the secret some of them hold.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn store_error(e: keyring_core::Error) -> KeyStoreError {
     KeyStoreError(match e {
         keyring_core::Error::NoStorageAccess(e) => format!("the key store is locked or can't be reached ({e})"),
@@ -457,7 +457,7 @@ fn store_error(e: keyring_core::Error) -> KeyStoreError {
 }
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod tests {
     use super::*;
     use keyring_core::api::CredentialStoreApi;

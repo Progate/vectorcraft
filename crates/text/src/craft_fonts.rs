@@ -5,7 +5,7 @@
 //! it is empty and that text falls back to the installed system fonts. Release builds always set it. See `build.rs`.
 
 pub use craft_fonts_build::EmbeddedFace;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub use craft_fonts_build::ServedFace;
 
 /// The craft-fonts faces embedded in the build (empty unless built with `CRAFT_FONTS_DIR`).
@@ -14,7 +14,7 @@ pub static CRAFT_FONTS: &[EmbeddedFace] = include!(concat!(env!("OUT_DIR"), "/cr
 /// The craft-fonts faces the web build's interface font stack fetches from beside the wasm when its
 /// text needs them: the `startup` and `demand` lines of `crates/text/web-fonts.txt` (empty unless
 /// built with `CRAFT_FONTS_DIR`).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub static SERVED_FONTS: &[ServedFace] = include!(concat!(env!("OUT_DIR"), "/craft_fonts_served.rs"));
 
 /// A craft-fonts face the web (wasm32) build fetches from beside the wasm instead of embedding,

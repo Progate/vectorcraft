@@ -304,7 +304,7 @@ impl StackDialog for MissingFontsDialog {
 /// dialog to be open ([`open_next`]). On the web the status line shows how many fonts are missing
 /// instead, unless it shows the open's notes.
 pub fn after_open(app: &mut VectorcraftApp, r: &Value) {
-    after_open_for(app, r, cfg!(target_arch = "wasm32"));
+    after_open_for(app, r, cfg!(all(target_arch = "wasm32", target_os = "unknown")));
 }
 
 fn after_open_for(app: &mut VectorcraftApp, r: &Value, web: bool) {

@@ -67,7 +67,7 @@ pub(crate) mod objects_on_path;
 mod opacitymask;
 mod overprint;
 pub mod package;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod packs;
 mod paint;
 mod panelcmds;
@@ -390,7 +390,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         v.extend(interactivity::specs());
         v.extend(spelling::specs());
         // Language packs need a font store, which the web build has none of.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         v.extend(packs::specs());
         v.extend(svgfilter::specs());
         v.extend(newart::specs());

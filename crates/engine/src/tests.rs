@@ -131,7 +131,7 @@ mod outlineobject;
 pub(super) mod outlinestroke;
 mod overprint;
 mod package;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod packs;
 mod paintopacity;
 mod paintproxy;
@@ -420,7 +420,7 @@ fn a_long_unknown_command_id_is_answered_at_once() {
     assert!(long <= short, "200,000 characters: {long} comparisons, 20 characters: {short}");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn action_batch_names_the_nearest_command_id() {
     let mut s = session();

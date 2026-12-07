@@ -8,7 +8,7 @@
 
 /// VectorCraft as craft-update knows it, with its 128 px icon and accent colour: the update
 /// prompt shows both, and an AppImage's menu entry gets the icon.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
     icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.vectorcraft.png")),
     accent: Some([0xe8, 0x57, 0x3f]),
@@ -25,7 +25,7 @@ macro_rules! tl {
 
 pub mod addons;
 /// Agents in the open window through the ArtCraft Launcher's switch (desktop).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod agents;
 pub mod background;
 mod brand;
@@ -203,7 +203,7 @@ pub struct VectorcraftApp {
     /// The current context (set by [`Self::adopt_context`]): the dialogs, the overlays and the
     /// window host are read through it.
     ui_ctx: Option<egui::Context>,
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) updates_rt: updates_ui::Runtime,
     /// The status bar's frame rate ([`frame_rate`]).
     frame_rate: frame_rate::FrameRate,
@@ -272,7 +272,7 @@ pub struct VectorcraftApp {
     /// Retype's search of the installed fonts, off the UI thread ([`retype_runs`]).
     pub retype_runs: retype_runs::RetypeRuns,
     /// Language packs: the Preferences page's and the missing-pack bar's state ([`language_packs`]). The web has none.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) language_packs: language_packs::Runtime,
     /// Data Recovery's timer and startup question ([`recovery`]).
     pub recovery: recovery::Timer,
@@ -367,7 +367,7 @@ pub struct VectorcraftApp {
     /// ([`Self::ui`]).
     confined_drop: Option<Arc<craft::ui::runtime::drag::OsFiles>>,
     /// The agents link while the ArtCraft Launcher's switch may let agents in ([`Self::with_agents`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) agents: Option<Box<agents::Agents>>,
     /// The plug-in install the approval dialog asks about, kept out of the dialog's fields, which
     /// `ui.dialog.set` writes.

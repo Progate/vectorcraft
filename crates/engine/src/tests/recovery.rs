@@ -469,7 +469,7 @@ fn an_app_that_leaves_has_its_copies_offered_at_once() {
 
 /// The folder copies go to: the `recoveryFolder` preference, trimmed, when it names one, else the
 /// folder the app sets; none with a store the host installed. The web build has no folders.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn the_folder_in_use_is_the_preference_or_the_apps() {
     let mut s = Session::new();

@@ -152,7 +152,7 @@ fn a_spot_object_goes_stale_when_a_batch_makes_its_swatch_process_and_back() {
     assert_eq!(out, vec![json!("Ink")], "the swatch object stays live");
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn action_steps_finalize_resource_removals_before_the_next_step() {
     let (mut s, _) = doc();
@@ -173,7 +173,7 @@ fn action_steps_finalize_resource_removals_before_the_next_step() {
     assert_eq!(out[1], json!("Yellow"));
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_failed_dataset_row_keeps_restored_resource_handles_live() {
     for change in ["{command: 'swatch.delete', params: {name: 'Yellow'}}", "{command: 'swatch.edit', params: {name: 'Yellow', newName: 'Ink'}}"] {

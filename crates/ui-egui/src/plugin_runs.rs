@@ -265,7 +265,7 @@ impl PluginRuns {
 
 /// Do heavy filters run off the UI thread here? Not on wasm (no threads).
 pub fn available() -> bool {
-    !cfg!(target_arch = "wasm32")
+    !cfg!(all(target_arch = "wasm32", target_os = "unknown"))
 }
 
 /// Does every filter run in a worker here ([`crate::Services::plugin_workers`], the web build)?

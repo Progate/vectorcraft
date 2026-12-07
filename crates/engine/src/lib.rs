@@ -14,7 +14,7 @@ pub mod guard;
 pub mod inspect;
 pub mod journal;
 pub mod link_watch;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub mod packs;
 pub mod plugin_events;
 pub mod schemas;

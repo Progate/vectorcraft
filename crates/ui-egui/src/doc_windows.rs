@@ -361,7 +361,7 @@ pub(crate) fn dock_all(app: &mut VectorcraftApp) {
 }
 
 /// Gives the main window the keyboard when a floating document's OS window has it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn focus_main_window(app: &VectorcraftApp, ctx: &egui::Context) {
     if WindowHost::of(ctx).viewports_available() && app.ui.floating.iter().any(|w| w.focused) {
         ctx.send_viewport_cmd_to(egui::ViewportId::ROOT, egui::ViewportCommand::Focus);

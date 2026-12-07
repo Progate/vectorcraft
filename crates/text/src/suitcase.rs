@@ -67,7 +67,7 @@ pub(crate) fn read_fonts(path: &Path) -> Vec<Vec<u8>> {
 
 /// [`read_fonts`] reading the fork no further than one byte past `max_len` (at most the longest
 /// fork read), with the bytes read: no fonts, and true, when the fork is longer.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn read_fonts_within(path: &Path, max_len: u64) -> (Vec<Vec<u8>>, u64, bool) {
     let max_len = max_len.min(MAX_FORK);
     let Some(fork) = read_fork_within(path, max_len.saturating_add(1)) else { return (vec![], 0, false) };
@@ -120,7 +120,7 @@ fn read_fork(_: &Path) -> Option<Vec<u8>> {
     None
 }
 
-#[cfg(all(not(target_os = "macos"), not(target_arch = "wasm32")))]
+#[cfg(all(not(target_os = "macos"), not(all(target_arch = "wasm32", target_os = "unknown"))))]
 fn read_fork_within(_: &Path, _: u64) -> Option<Vec<u8>> {
     None
 }

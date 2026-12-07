@@ -59,7 +59,7 @@ impl<S: PartialEq + Send + 'static, K: Send + 'static> ThumbWorker<S, K> {
     /// tests (they look at the panel right after the frame that asks), with
     /// `VECTORCRAFT_SYNC_RENDER` set, or if the thread can't start.
     pub fn spawn(ctx: &egui::Context, name: &str) -> Option<Self> {
-        if cfg!(target_arch = "wasm32") || cfg!(test) || std::env::var_os("VECTORCRAFT_SYNC_RENDER").is_some() {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) || cfg!(test) || std::env::var_os("VECTORCRAFT_SYNC_RENDER").is_some() {
             return None;
         }
         Self::start(ctx, name)

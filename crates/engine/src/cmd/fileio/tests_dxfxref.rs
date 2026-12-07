@@ -168,7 +168,7 @@ fn xref_paths_must_name_a_reference_and_a_file() {
     }
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_preview_keeps_referenced_dwg_conversions_only_within_its_budget() {
     vectorcraft_cad::dwg::allow_in_process();
@@ -185,7 +185,7 @@ fn a_preview_keeps_referenced_dwg_conversions_only_within_its_budget() {
     assert_eq!(none.document.symbols.len(), 1, "the referenced drawing still comes in");
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_dwg_referenced_twice_is_charged_once_against_the_budget() {
     vectorcraft_cad::dwg::allow_in_process();
@@ -218,7 +218,7 @@ fn a_dwg_referenced_twice_is_charged_once_against_the_budget() {
     assert!(kept.contains(&big_len) && kept.contains(&small_len), "both drawings fit when the shared one is charged once: {kept:?}");
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn conversions_past_the_budget_are_held_one_at_a_time() {
     vectorcraft_cad::dwg::allow_in_process();

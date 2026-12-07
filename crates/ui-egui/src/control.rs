@@ -1483,7 +1483,7 @@ fn dispatch(app: &mut VectorcraftApp, ctx: &egui::Context, method: &str, p: &Val
         "engine.commands" => ok(all_commands(app)),
         "document.inspect" => wrap(app.run("document.inspect", p.clone())),
         // Each request runs confined to the window's automation roots ([`VectorcraftApp::run_control`]).
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         "agent.folders" => {
             if !p.is_null() && !p.as_object().is_some_and(|fields| fields.is_empty()) {
                 return err("`agent.folders` takes no parameters");

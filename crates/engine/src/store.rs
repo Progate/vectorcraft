@@ -585,13 +585,13 @@ fn put(dir: &Path, file: &str, bytes: &[u8]) -> bool {
     written.is_ok()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     vectorcraft_format::write_atomic(path, bytes)
 }
 
 /// The browser has no folders to keep anything in (the apps there never attach a store).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn write_atomic(_: &Path, _: &[u8]) -> std::io::Result<()> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "no file system"))
 }
@@ -603,13 +603,13 @@ pub(crate) struct LockedFile(std::fs::File);
 
 impl LockedFile {
     /// `file`, which the caller has locked.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn new(file: std::fs::File) -> Self {
         LockedFile(file)
     }
 
     /// The locked file.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn file(&self) -> &std::fs::File {
         &self.0
     }
@@ -625,7 +625,7 @@ impl Drop for LockedFile {
 /// another window or process holds it, or another handle in this process. The file is opened for
 /// reading and writing (a handle that only appends can't be locked on Windows) and is never
 /// replaced or removed, so that every window locks the same file.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn lock_store(dir: &Path) -> std::io::Result<LockedFile> {
     let file = open_store_lock(dir)?;
     match file.try_lock() {
@@ -642,14 +642,14 @@ fn lock_store(dir: &Path) -> std::io::Result<LockedFile> {
 }
 
 /// [`DISABLED_LOCK`] in `dir`, opened (and made, with the folder) but not locked.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn open_store_lock(dir: &Path) -> std::io::Result<std::fs::File> {
     std::fs::create_dir_all(dir)?;
     std::fs::File::options().create(true).truncate(false).read(true).write(true).open(dir.join(DISABLED_LOCK))
 }
 
 /// [`lock_store`] without waiting: `None` while another window or process holds the lock.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn try_lock_store(dir: &Path) -> std::io::Result<Option<LockedFile>> {
     let file = open_store_lock(dir)?;
     match file.try_lock() {
@@ -660,13 +660,13 @@ fn try_lock_store(dir: &Path) -> std::io::Result<Option<LockedFile>> {
 }
 
 /// The browser has no folders to keep anything in.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn try_lock_store(_: &Path) -> std::io::Result<Option<LockedFile>> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "no file system"))
 }
 
 /// The browser has no folders to keep anything in.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn lock_store(_: &Path) -> std::io::Result<LockedFile> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "no file system"))
 }
@@ -836,7 +836,7 @@ impl Session {
     }
 
     /// Write the profile `name` (its file's `bytes`) to the store; `false` when it didn't go there.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn store_profile(&self, name: &str, bytes: &[u8]) -> bool {
         self.profile_dir.as_deref().is_some_and(|dir| put(dir, &format!("{}.{PROFILE_EXT}", file_stem(name)), bytes))
     }
@@ -1156,7 +1156,7 @@ impl Session {
     /// hyphenation in their languages change → whether an install or index fetch is still running,
     /// so the app looks again. The app calls it as its frames go by.
     pub fn poll_language_packs(&mut self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             // Busy first: an install moves the generation on before it ends, so when none is
             // running any more its change is read below.
@@ -1182,7 +1182,7 @@ impl Session {
             busy
         }
         // The web build has no packs.
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = self.packs_seen;
             false
@@ -1433,7 +1433,7 @@ impl Session {
     /// [`Session::plugin_approver`] for a folder load: a module the store's grants approve gets
     /// that grant recorded for the process too, since the registry installs only a module that a
     /// recorded grant covers ([`vectorcraft_plugins::registry::install`]).
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(crate) fn plugin_folder_approver(&self) -> impl Fn(&vectorcraft_plugins::Plugin) -> bool + use<> {
         let grants = self.plugin_dir.as_deref().map(|dir| self.counted_grants(dir));
         move |plugin| {

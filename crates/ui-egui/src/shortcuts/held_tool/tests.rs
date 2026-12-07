@@ -69,7 +69,7 @@ fn pen_app() -> VectorcraftApp {
 
 /// S let go while the update prompt is open leaves Scale chosen until the prompt closes.
 #[test]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn a_tool_key_let_go_behind_the_update_prompt_returns_after_it() {
     let mut app = pen_app();
     let keys = Keyboard::new();

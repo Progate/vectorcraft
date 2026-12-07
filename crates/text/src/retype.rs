@@ -2822,7 +2822,7 @@ mod tests {
 
     /// A face read from an installed file and not loaded is indexed as a loaded one is, and the
     /// count of glyphs its index draws comes from its cmap: the glyphs it matches, each once.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn an_unloaded_face_is_indexed_as_a_loaded_one() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/fonts");

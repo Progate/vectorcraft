@@ -594,20 +594,20 @@ struct HoverJob {
     done: std::sync::mpsc::Receiver<(AreaFinder, Option<EnclosedArea>)>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 thread_local! {
     /// The hover searches this thread has started on other threads ([`hover_searches_started`]).
     static HOVER_SEARCHES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// How many hover searches this thread has started on other threads, for tests that count them.
-#[cfg(all(test, not(target_arch = "wasm32")))]
+#[cfg(all(test, not(all(target_arch = "wasm32", target_os = "unknown"))))]
 pub(super) fn hover_searches_started() -> usize {
     HOVER_SEARCHES.with(std::cell::Cell::get)
 }
 
 /// Runs `finder.find(p)` on another thread; gives the finder back when no thread starts.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn spawn_find(finder: AreaFinder, p: Point) -> Result<std::sync::mpsc::Receiver<(AreaFinder, Option<EnclosedArea>)>, Box<AreaFinder>> {
     HOVER_SEARCHES.with(|n| n.set(n.get() + 1));
     let (tx, done) = std::sync::mpsc::channel();
@@ -630,7 +630,7 @@ fn spawn_find(finder: AreaFinder, p: Point) -> Result<std::sync::mpsc::Receiver<
 }
 
 /// The web build has no threads.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn spawn_find(finder: AreaFinder, _p: Point) -> Result<std::sync::mpsc::Receiver<(AreaFinder, Option<EnclosedArea>)>, Box<AreaFinder>> {
     Err(Box::new(finder))
 }

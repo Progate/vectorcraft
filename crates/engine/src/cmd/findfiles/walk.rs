@@ -296,7 +296,7 @@ pub(crate) fn start_in(
     items: usize,
     visitor: Arc<dyn Visitor>,
 ) -> Result<Search, String> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Err("searching a folder isn't available on the web".into());
     }
     // The walkers follow no links, so a folder automation may read holds all they read.

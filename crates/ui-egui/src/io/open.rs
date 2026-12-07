@@ -511,7 +511,7 @@ fn import_from(app: &mut VectorcraftApp, p: &Value, path: &str, background: bool
 /// A file at `path` that only an importer plug-in reads (with `explicit`, the one named for it),
 /// larger than the importer's input limit: an error before the file is read. A file whose start
 /// shows a built-in format passes when no importer was named, since a built-in reader opens it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn check_import_size(path: &str, explicit: bool) -> Result<(), String> {
     use std::io::Read as _;
     use vectorcraft_plugins::import;
@@ -536,7 +536,7 @@ fn check_import_size(path: &str, explicit: bool) -> Result<(), String> {
     Err(format!("can't open `{}`: {}", fileio::file_name(path), import::too_large()))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn check_import_size(_: &str, _: bool) -> Result<(), String> {
     Ok(())
 }

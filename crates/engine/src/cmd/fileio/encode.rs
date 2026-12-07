@@ -137,7 +137,7 @@ pub(super) fn add_note(notes: &mut Vec<Note>, note: Note) {
 
 /// Whether `\` separates folders in a path: on Windows and on the web, where paths may come from
 /// Windows. On other platforms `\` is a character of a file name.
-const BACKSLASH_SEPARATES: bool = cfg!(any(windows, target_arch = "wasm32"));
+const BACKSLASH_SEPARATES: bool = cfg!(any(windows, all(target_arch = "wasm32", target_os = "unknown")));
 
 /// The length of `path`'s folder part, its last separator included.
 fn dir_len(path: &str, backslash: bool) -> usize {

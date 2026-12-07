@@ -136,12 +136,12 @@ fn stamp_from_env(get: impl Fn(&str) -> Option<String>) -> Option<i64> {
 }
 
 /// The current time as Unix seconds (UTC); `None` where the platform has no clock (the web build).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub fn now_unix() -> Option<i64> {
     use std::time::{SystemTime, UNIX_EPOCH};
     SystemTime::now().duration_since(UNIX_EPOCH).ok().and_then(|d| i64::try_from(d.as_secs()).ok())
 }
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn now_unix() -> Option<i64> {
     None
 }

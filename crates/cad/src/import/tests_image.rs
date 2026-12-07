@@ -608,7 +608,7 @@ fn an_image_the_export_wrote_comes_back_linked_to_the_file_it_wrote() {
     written_and_read(&out.bytes, &out.images[0].name);
 }
 
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn an_image_in_a_dwg_drawing_comes_in_as_in_its_dxf() {
     let d = image_doc();

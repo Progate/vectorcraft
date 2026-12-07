@@ -26,7 +26,7 @@ pub(crate) use fx::BLEND;
 
 /// Most objects an imported SVG may expand to: a guard against `<use>` and nested-image
 /// expansion bombs (#3564).
-pub const MAX_NODES: usize = if cfg!(target_arch = "wasm32") { 500_000 } else { 2_000_000 };
+pub const MAX_NODES: usize = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 500_000 } else { 2_000_000 };
 
 /// Most elements an SVG may expand to on this machine, its memory considered (#10165).
 pub fn max_elements() -> usize {

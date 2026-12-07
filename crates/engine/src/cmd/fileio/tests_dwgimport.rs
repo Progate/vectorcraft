@@ -2,7 +2,7 @@
 //! drawing as the DXF it converts to, with the DXF options; `document.export` writes the DXF
 //! writer's drawing as a DWG of version 2000 or later. craft-dwg reads and writes DWG everywhere but
 //! wasm32 and FreeBSD on aarch64.
-#![cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#![cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 
 use serde_json::{Value, json};
 use vectorcraft_doc::{Node, NodeKind};

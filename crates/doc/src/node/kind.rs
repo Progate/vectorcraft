@@ -268,7 +268,7 @@ mod kind_de {
     /// first, so its files buffer nothing; a reordered file buffers what comes before it, and
     /// a crafted one could fill memory with values two bytes each in the file before any object in
     /// them is counted (#3587).
-    pub const MAX_BUFFERED_VALUES: usize = if cfg!(target_arch = "wasm32") { 4 << 20 } else { 32 << 20 };
+    pub const MAX_BUFFERED_VALUES: usize = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 4 << 20 } else { 32 << 20 };
 
     std::thread_local! {
         /// Values the fields buffered on this thread may still hold, and the budget they come from.

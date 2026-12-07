@@ -1099,7 +1099,7 @@ impl Session {
 
     /// The New Document profiles' folder ([`Session::attach_new_doc_profiles`]); none on the web.
     pub fn new_doc_profile_dir(&self) -> Option<&std::path::Path> {
-        self.new_doc_profile_dir.as_deref().filter(|_| !cfg!(target_arch = "wasm32"))
+        self.new_doc_profile_dir.as_deref().filter(|_| !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
     }
 
     /// The file of profile `name`, whether or not it exists.

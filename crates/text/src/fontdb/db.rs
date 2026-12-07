@@ -2,11 +2,11 @@ use craft::font_catalog::{Catalog, FontEnv, Os, Source};
 
 use super::build::make_face;
 use super::cache::{CanonicalNames, GlyphCache};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::dirs::confined_font_dirs;
 use super::dirs::system_catalog;
 use super::face::{BUNDLED, FontBytes, FontFace, Instances};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::names::SysFallback;
 use super::names::{name, pick_native_label};
 use super::scan::enumerate_faces;
@@ -49,7 +49,7 @@ impl FontDb {
     }
 
     fn new(catalog: Catalog) -> Self {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         catalog.set_confined_dirs(confined_font_dirs());
         let mut faces = Vec::new();
         for data in bundled_fonts() {
@@ -72,13 +72,13 @@ impl FontDb {
             catalog: Arc::new(catalog),
             file_faces: RwLock::new(super::FileFaces::default()),
             canonical_cache: Mutex::new(CanonicalNames::new()),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             version_scanned: RwLock::new(std::collections::HashSet::new()),
             family_cache: Mutex::new(None),
             menu_cache: Mutex::new(None),
             generation: AtomicU64::new(0),
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             sys: Mutex::new(SysFallback { enabled: true, ..Default::default() }),
             instances: Mutex::new(Instances::default()),
             composites: RwLock::new(HashMap::new()),
@@ -89,21 +89,21 @@ impl FontDb {
     /// Enable or disable the lazy system-font fallback for characters the loaded fonts lack
     /// (native only; on by default).
     pub fn set_system_fallback(&self, on: bool) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.sys.lock().unwrap_or_else(|e| e.into_inner()).enabled = on;
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = on;
     }
 
     /// Is the lazy system-font fallback on ([`Self::set_system_fallback`])?
     pub(crate) fn system_fallback_on(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.sys.lock().unwrap_or_else(|e| e.into_inner()).enabled
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             false
         }
@@ -117,7 +117,7 @@ impl FontDb {
     }
 
     /// [`FontDb::global`] when it has been made, without making it.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn global_if_made() -> Option<&'static FontDb> {
         GLOBAL.get()
     }
@@ -210,11 +210,11 @@ impl FontDb {
     /// Whether the installed fonts are cataloged, so lookups by family name no longer wait for
     /// the scan. Always true on wasm, which has no installed fonts.
     pub fn installed_fonts_ready(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.catalog.is_ready()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         true
     }
 
@@ -363,7 +363,7 @@ impl FontDb {
     /// cataloged, and on wasm.
     pub fn scan_in_background(&'static self) {
         // A failed spawn leaves the scan to the first lookup that needs it.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.catalog.scan_in_background();
     }
 
@@ -371,7 +371,7 @@ impl FontDb {
     /// found (native only). Font data is loaded when a cataloged family is first resolved. Faces
     /// loaded from files the scan no longer finds are dropped. Returns the number of installed
     /// faces cataloged.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub fn load_system_fonts(&self) -> usize {
         // The first scan waits for nothing: a guard is made only for a database already cataloged.
         #[cfg(any(test, feature = "test-fonts"))]
@@ -418,11 +418,11 @@ impl FontDb {
     /// Costs a look at each folder the scan read, not a scan. `false` before the first scan and on
     /// wasm.
     pub fn installed_fonts_changed(&self) -> bool {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             self.catalog.installed_fonts_changed()
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         false
     }
 }

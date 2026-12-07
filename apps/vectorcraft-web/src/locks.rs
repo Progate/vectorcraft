@@ -8,26 +8,26 @@
 //! Pages that aren't secure (plain `http://` other than localhost) and older browsers have none:
 //! heartbeats alone decide there.
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use std::cell::RefCell;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use std::collections::{BTreeMap, BTreeSet};
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use std::sync::{Arc, Mutex};
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use js_sys::{Function, Promise, Reflect};
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use vectorcraft_engine::cmd::recovery::Hold;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use wasm_bindgen::JsCast as _;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use wasm_bindgen::JsValue;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use wasm_bindgen::closure::Closure;
 
 /// How often the snapshot of the locks held is refreshed (ms).
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 const REFRESH_MS: i32 = 10_000;
 /// How old a snapshot may be and still be trusted (ms). A lock asked for after the snapshot was
 /// taken comes with a heartbeat, which stays fresh for at least three minutes, so anything under
@@ -41,7 +41,7 @@ fn trusted(asked: f64, now: f64) -> bool {
     (0.0..=FRESH_MS).contains(&(now - asked))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 thread_local! {
     /// What releases each lock this tab holds, by name: it resolves the promise the lock is held
     /// by (wasm runs on one thread).
@@ -49,7 +49,7 @@ thread_local! {
 }
 
 /// The locks of the page, named `<prefix><area>`.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 #[derive(Clone)]
 pub struct WebLocks {
     prefix: &'static str,
@@ -61,19 +61,19 @@ pub struct WebLocks {
 }
 
 /// `navigator.locks`, if the browser has it here.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn manager() -> Option<JsValue> {
     let locks = Reflect::get(&web_sys::window()?.navigator(), &"locks".into()).ok()?;
     locks.is_object().then_some(locks)
 }
 
 /// Method `name` of `obj`.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn method(obj: &JsValue, name: &str) -> Option<Function> {
     Reflect::get(obj, &name.into()).ok()?.dyn_into().ok()
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl WebLocks {
     /// The page's Web Locks with a first snapshot of them, kept fresh from then on; `None` when
     /// the browser has none or won't say which are held (heartbeats alone decide then).
@@ -132,10 +132,10 @@ impl WebLocks {
 }
 
 /// A lock this tab holds (by name), released when dropped.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 struct LockHold(String);
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl Drop for LockHold {
     fn drop(&mut self) {
         if let Some(resolve) = RELEASE.with(|r| r.borrow_mut().remove(&self.0)) {

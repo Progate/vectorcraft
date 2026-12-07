@@ -31,7 +31,7 @@ fn thrown(s: &mut Session, statement: &str) -> String {
 fn each_member_has_its_value() {
     let mut s = Session::new();
     let version = env!("CARGO_PKG_VERSION");
-    let os = if cfg!(target_arch = "wasm32") {
+    let os = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         "Web"
     } else if cfg!(windows) {
         "Windows"

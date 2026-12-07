@@ -314,7 +314,7 @@ impl Disk {
     pub(crate) fn new(scope: &ScriptScope, setup: Setup) -> Self {
         let home = home_folder();
         let start = scope.folder().map_or_else(|| home.clone(), |p| p.to_string_lossy().into_owned());
-        let web = cfg!(target_arch = "wasm32");
+        let web = cfg!(all(target_arch = "wasm32", target_os = "unknown"));
         let script = setup.script.as_deref().filter(|_| !web).and_then(|p| std::fs::canonicalize(p).ok());
         let own = setup.own.unwrap_or_else(|| vectorcraft_plugins::permissions::sha256_hex(setup.source.as_bytes()));
         let script = script.map(|p| (p, own.clone()));
@@ -517,7 +517,7 @@ impl Disk {
     /// The run's temporary folder, made the first time it is asked for; `None` when it cannot be
     /// made, when the automation write roots do not take it, and on the web.
     fn temp_dir(&mut self) -> Option<std::path::PathBuf> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return None;
         }
         if self.temp.is_none() {
@@ -539,7 +539,7 @@ impl Disk {
     /// run's temporary folder. `None` when that folder is a link, cannot be made, or is outside the
     /// automation write roots.
     fn user_data_dir(&mut self) -> Option<std::path::PathBuf> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return None;
         }
         if self.user_data.is_none() {
@@ -889,7 +889,7 @@ impl Disk {
 
     /// The path `path` as the scope takes it, or why it is refused by its form alone.
     fn checked<'a>(&self, path: &'a str) -> Result<&'a Path, &'static str> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Err(NO_WEB);
         }
         if too_long(path) {
@@ -1085,11 +1085,11 @@ fn write_store(store: &Path, grants: Vec<serde_json::Value>) -> std::io::Result<
 
 /// How many times [`lock_store`] tries to take the grants file's lock, [`LOCK_PAUSE`] apart, before
 /// it gives up.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) const LOCK_TRIES: u32 = 20;
 
 /// The wait between two tries of [`lock_store`].
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const LOCK_PAUSE: std::time::Duration = std::time::Duration::from_millis(50);
 
 /// The lock file beside the grants file at `store` (`Script Grants.lock`), locked until it is
@@ -1097,7 +1097,7 @@ const LOCK_PAUSE: std::time::Duration = std::time::Duration::from_millis(50);
 /// process or handle holds it, the lock is tried [`LOCK_TRIES`] times, [`LOCK_PAUSE`] apart, and
 /// then the result is `Err` with [`std::io::ErrorKind::TimedOut`]. A change is not made when the
 /// lock cannot be taken.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(crate) fn lock_store(store: &Path) -> std::io::Result<crate::store::LockedFile> {
     let lock = store.with_extension("lock");
     let opened = store
@@ -1112,7 +1112,7 @@ pub(crate) fn lock_store(store: &Path) -> std::io::Result<crate::store::LockedFi
 }
 
 /// `file`, locked within [`lock_store`]'s tries.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn take_lock(file: std::fs::File) -> std::io::Result<crate::store::LockedFile> {
     let mut tries = 1;
     loop {
@@ -1139,7 +1139,7 @@ thread_local! {
 }
 
 /// The browser has no folders to keep anything in.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn lock_store(_: &Path) -> std::io::Result<crate::store::LockedFile> {
     Err(std::io::Error::new(std::io::ErrorKind::Unsupported, "no file system"))
 }
@@ -1199,7 +1199,7 @@ fn home_folder() -> String {
 /// `temp` and `user_data` are the run's own. On the web every one is `null`, and no platform folder
 /// is looked up.
 fn locations(home: &str, temp: Option<String>, user_data: Option<String>) -> Data {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Data::Object(PLACES.iter().map(|k| (k.to_string(), Data::Null)).collect());
     }
     let env = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
@@ -1240,7 +1240,7 @@ const PLACES: [&str; 10] = ["appData", "appPackage", "commonFiles", "desktop", "
 /// The folder for temporary files when the run's own cannot be made: the platform's, or on the web
 /// the root, where nothing is read.
 fn temp_folder() -> std::path::PathBuf {
-    if cfg!(target_arch = "wasm32") { std::path::PathBuf::from("/") } else { std::env::temp_dir() }
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { std::path::PathBuf::from("/") } else { std::env::temp_dir() }
 }
 
 /// The start of an absolute path.
@@ -2118,7 +2118,7 @@ fn xmp_write(host: &Host, a: &[Data]) -> Result<Data, HostError> {
             }
             std::io::Write::write_all(&mut out, &packet)?;
             // The packet is on the disk before it takes the sidecar's name, as a saved document's is.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             vectorcraft_format::sync_file(&out)?;
             Ok(())
         };
@@ -2130,7 +2130,7 @@ fn xmp_write(host: &Host, a: &[Data]) -> Result<Data, HostError> {
         // could not be removed after a failed rename. The web build has no such files. Keeping them
         // is best effort, as for a saved document: a volume without Unix permissions (SMB, FAT) refuses them, and the
         // update still goes through.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if r.is_ok() {
             let _ = vectorcraft_format::keep_permissions(&target, &temp);
         }
@@ -2162,7 +2162,7 @@ fn xmp_write(host: &Host, a: &[Data]) -> Result<Data, HostError> {
             file.dirty = false;
         }
     }
-    #[cfg(all(unix, not(target_arch = "wasm32")))]
+    #[cfg(all(unix, not(all(target_arch = "wasm32", target_os = "unknown"))))]
     let r = r.and_then(|()| {
         #[cfg(test)]
         if XMP_DIRECTORY_SYNC_FAILS.with(std::cell::Cell::get) {
@@ -2483,7 +2483,7 @@ fn pick(host: &Host, a: &[Data]) -> Result<Data, HostError> {
         "save" => PickerKind::Save,
         _ => PickerKind::Folder,
     };
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         return Ok(error(NO_WEB));
     }
     let mut disk = host.disk.borrow_mut();

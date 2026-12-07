@@ -436,7 +436,7 @@ fn select_found(s: &mut Session, p: &Value, ids: &[NodeId]) -> Result<Value> {
 /// documents from their files, with the export's warnings), and measure how far the
 /// two are apart: both flattened on `background`, the root mean square of the R, G and B
 /// differences (0–1), and the pixels with a channel that differs by more than `threshold`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn doc_compare(s: &mut Session, p: &Value) -> Result<Value> {
     use vectorcraft_render::encode::{RasterExportOptions, RasterFormat, png};
     const C: &str = "document.compare";
@@ -552,7 +552,7 @@ fn doc_compare(s: &mut Session, p: &Value) -> Result<Value> {
 
 /// The image `document.compare` reads from `path` (through the automation read root), as straight
 /// RGBA: a PNG, JPEG, WebP, TIFF or BMP within the allocation an opened image may take.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn compare_image(path: &str) -> Result<image::RgbaImage> {
     const C: &str = "document.compare";
     let bytes = super::fileio::read_file(path)?;
@@ -584,7 +584,7 @@ fn compare_image(path: &str) -> Result<image::RgbaImage> {
     image::RgbaImage::from_raw(w, h, img.to_rgba8()).ok_or_else(|| bad(C, format!("{path}: invalid pixel buffer")))
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn doc_compare(_: &mut Session, _: &Value) -> Result<Value> {
     Err(bad("document.compare", "comparing with an image file isn't available in the browser"))
 }

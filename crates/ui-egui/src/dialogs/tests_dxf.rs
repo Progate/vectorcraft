@@ -215,7 +215,7 @@ fn a_bad_export_selection_flag_is_refused_and_not_remembered() {
 }
 
 /// craft-dwg reads and writes DWG everywhere but wasm32 and FreeBSD on aarch64.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn export_as_dwg_shows_dwg_options_then_writes_a_dwg() {
     vectorcraft_engine::dwg::allow_in_process();

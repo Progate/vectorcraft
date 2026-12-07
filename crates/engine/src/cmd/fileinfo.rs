@@ -124,7 +124,7 @@ impl Session {
     /// The metadata templates folder ([`Session::attach_metadata_templates_dir`]); none on the web,
     /// which has no folders.
     pub fn metadata_templates_dir(&self) -> Option<&std::path::Path> {
-        self.metadata_templates_dir.as_deref().filter(|_| !cfg!(target_arch = "wasm32"))
+        self.metadata_templates_dir.as_deref().filter(|_| !cfg!(all(target_arch = "wasm32", target_os = "unknown")))
     }
 }
 

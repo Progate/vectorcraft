@@ -243,13 +243,13 @@ static WEB_PLATFORM: RwLock<Option<Platform>> = RwLock::new(None);
 /// The platform shortcuts follow: the build's, and on the web the browser's operating system, so
 /// Cmd shortcuts work in a browser on a Mac and Windows' reserved chords stay free on Windows.
 pub fn platform() -> Platform {
-    let web = if cfg!(target_arch = "wasm32") { WEB_PLATFORM.read().ok().and_then(|p| *p) } else { None };
+    let web = if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { WEB_PLATFORM.read().ok().and_then(|p| *p) } else { None };
     web.unwrap_or_else(Platform::current)
 }
 
 /// Records the operating system egui reports, which the web build reads from the browser.
 pub fn note_os(ctx: &egui::Context) {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         let p = craft::keymap::egui::platform(ctx);
         if let Ok(mut web) = WEB_PLATFORM.write()
             && *web != Some(p)

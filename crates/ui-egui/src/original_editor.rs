@@ -74,7 +74,7 @@ pub(crate) fn try_open(app: &mut VectorcraftApp, path: &str) -> Result<bool, Str
     launch(editor, path)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn launch(editor: &str, path: &str) -> Result<bool, String> {
     match craft::platform::open::open_with(Path::new(editor), Path::new(path)) {
         Ok(()) => Ok(true),
@@ -83,7 +83,7 @@ fn launch(editor: &str, path: &str) -> Result<bool, String> {
     }
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 fn launch(_: &str, _: &str) -> Result<bool, String> {
     Ok(false)
 }
@@ -298,7 +298,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn original_editor_routing_and_errors() {
         let (mut app, _picker) = app();
         let calls = Rc::new(RefCell::new(Vec::new()));

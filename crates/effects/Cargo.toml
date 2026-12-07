@@ -27,7 +27,7 @@ serde_json = { workspace = true }
 # Render Settings › Rendered: the 3D effects' solids drawn as an image with depth and shadow maps.
 craft-raster3d = { workspace = true }
 
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
 craft-raster3d = { workspace = true, features = ["parallel"] }
 
 [dev-dependencies]

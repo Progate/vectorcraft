@@ -33,7 +33,7 @@ pub struct Limits {
     pub reentry: usize,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl Default for Limits {
     fn default() -> Self {
         Self { fuel: 1_000_000_000, heap_bytes: 512 << 20, frames: 10_000, reentry: 32 }
@@ -41,7 +41,7 @@ impl Default for Limits {
 }
 
 /// A wasm build has less memory and a smaller stack.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 impl Default for Limits {
     fn default() -> Self {
         Self { fuel: 250_000_000, heap_bytes: 128 << 20, frames: 2_000, reentry: 16 }

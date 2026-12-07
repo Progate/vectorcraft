@@ -99,10 +99,10 @@ pub const MAX_FUEL: u64 = 100_000_000_000;
 /// The instructions one slice of a run executes before the interface draws again.
 pub const SLICE_FUEL: u64 = 500_000;
 /// The heap one run may use.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub const HEAP_BYTES: usize = 256 << 20;
 /// The heap one run may use in a wasm build.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub const HEAP_BYTES: usize = 128 << 20;
 /// The most `vc.run` calls and getter reads of one run.
 pub const MAX_HOST_CALLS: u64 = 2_000_000;
@@ -967,11 +967,11 @@ fn bump(c: &Cell<u64>) {
 
 /// Now, where the platform has a clock (not in a wasm build).
 fn clock() -> Option<std::time::Instant> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     {
         Some(std::time::Instant::now())
     }
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         None
     }
@@ -2086,7 +2086,7 @@ impl Session {
     /// source maps it kept: the realm its last run left, or `None` for an engine made now. → the
     /// kind and text of the failure when the engine cannot be had.
     fn take_engine(&mut self, name: &str) -> std::result::Result<TakenEngine, (include::FailKind, String)> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Err((include::FailKind::Error, NO_ENGINES_ON_WEB.to_string()));
         }
         with_engines(&self.script_engines, |engines| {
@@ -2934,7 +2934,7 @@ impl Session {
                 self.script_stop.set();
             }
             // A `$.sleep` waits here, where nothing is drawn, instead of turning the loop over.
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
             if let Some(left) = self.script_sleep_left() {
                 std::thread::sleep(left.min(std::time::Duration::from_millis(100)));
             }

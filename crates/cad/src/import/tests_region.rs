@@ -335,7 +335,7 @@ fn binary_data_in_the_acdsdata_section_reads_alike() {
 }
 
 /// A drawing the export writes (R2000, millimetres) with a region added to its entities.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn exported_with_region() -> Vec<u8> {
     let d = Document::new(200.0, 200.0);
     let o =
@@ -352,7 +352,7 @@ fn exported_with_region() -> Vec<u8> {
 
 /// The converter writes a region's data as text in a 2004 drawing and as binary data in the
 /// ACDSDATA section of a 2013 one; both come in as the DXF does.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn regions_in_dwg_drawings_come_in_from_text_and_binary_data() {
     crate::dwg::allow_in_process();
@@ -376,7 +376,7 @@ fn regions_in_dwg_drawings_come_in_from_text_and_binary_data() {
 }
 
 /// [`check`] for art at `k` points per drawing unit.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 fn check_at(doc: &Document, k: f64, inside: &[[f64; 2]], outside: &[[f64; 2]]) {
     let scale = |ps: &[[f64; 2]]| ps.iter().map(|p| [p[0] * k, p[1] * k]).collect::<Vec<_>>();
     check(doc, &scale(inside), &scale(outside));

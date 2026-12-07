@@ -75,7 +75,7 @@ pub struct Worker {
 impl Worker {
     /// Spawn the worker thread (None on wasm, where rendering stays synchronous).
     pub fn spawn(ctx: egui::Context) -> Option<Self> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return None;
         }
         let (tx, jobs) = channel::<Job>();

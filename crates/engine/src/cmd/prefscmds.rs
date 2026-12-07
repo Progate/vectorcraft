@@ -675,7 +675,7 @@ impl Prefs {
     /// folder) and a folder the preference already holds are not checked. The web has no folders to
     /// check.
     fn check_folders(&self, values: &Map<String, Value>) -> std::result::Result<(), String> {
-        if cfg!(target_arch = "wasm32") {
+        if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
             return Ok(());
         }
         let saved = self.to_json();

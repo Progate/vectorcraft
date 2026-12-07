@@ -17,16 +17,16 @@
 //! Mouse and trackpad events (a Magic Keyboard) are left to eframe. Until the first pen
 //! contact, fingers and their DOM touch events also stay with eframe (including its text agent).
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use std::cell::RefCell;
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use std::rc::Rc;
 
 use craft::behavior::PointerSample;
 use craft::ui::runtime::pen::PenSource;
 use egui::{Event, PointerButton, Pos2, TouchDeviceId, TouchId, TouchPhase};
 use vectorcraft_ui_egui::touch::{self, Source};
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 use wasm_bindgen::JsCast as _;
 
 /// The pen's touch device (fingers use another, so egui doesn't pinch a pen with a finger).
@@ -69,7 +69,7 @@ struct Wheel {
     reads: bool,
 }
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub type SharedPointers = Rc<RefCell<Pointers>>;
 
 /// Browser-independent snapshot, also used by the routing regression tests.
@@ -321,7 +321,7 @@ impl Pointers {
 
 /// Take pen and finger Pointer Events on the page from eframe into `pointers` (and the touch
 /// events that follow them), for the runner's frames. Mouse events stay eframe's.
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub fn install(runner: &eframe::WebRunner, canvas: &web_sys::HtmlCanvasElement, pointers: &SharedPointers) -> Result<(), wasm_bindgen::JsValue> {
     let window: web_sys::EventTarget = web_sys::window().ok_or("no window")?.into();
     let options = web_sys::AddEventListenerOptions::new();

@@ -1614,7 +1614,7 @@ fn menu_items(app: &VectorcraftApp) -> Vec<Item> {
         Item::Separator,
     ]);
     // The installed fonts are always listed; this picks up fonts installed since the app started.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     items.push(row("ui.character.refreshFonts", json!({}), tl!("Refresh Font List"), CommandState::new()));
     items.push(row("ui.character.reset", json!({}), tl!("Reset Panel"), CommandState::new().enabled(has)));
     items
@@ -1706,7 +1706,7 @@ fn run_action(app: &mut VectorcraftApp, action: &str, params: &Value) -> Result<
             reset_panel(app);
             Ok(Value::Null)
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         "refreshFonts" => {
             let r = app.run("text.rescanFonts", json!({}))?;
             app.status(format!("{} font families available", r["families"]));

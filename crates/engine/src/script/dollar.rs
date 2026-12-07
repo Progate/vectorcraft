@@ -117,7 +117,7 @@ pub(crate) fn decimal_point(locale: &str) -> &'static str {
 
 /// The platform suffix of a localization object's names on this system.
 pub(crate) fn platform() -> Option<&'static str> {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         None
     } else if cfg!(windows) {
         Some("Win")
@@ -130,7 +130,7 @@ pub(crate) fn platform() -> Option<&'static str> {
 
 /// `$.os`: the system, without its version.
 fn os() -> &'static str {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         "Web"
     } else if cfg!(windows) {
         "Windows"

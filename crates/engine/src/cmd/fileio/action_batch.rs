@@ -6,28 +6,28 @@
 //! <https://helpx.adobe.com/illustrator/desktop/automate-visualize-data/automate-actions/batch-options.html>
 
 use serde_json::Value;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use serde_json::json;
 
 use super::super::{Result, Session, bad};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::super::{check_switches, find_command, switch_or, text_param};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use crate::EngineError;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
 pub(super) fn action_batch(_: &mut Session, _: &Value) -> Result<Value> {
     Err(bad("action.batch", "no file system here"))
 }
 
 /// Caps on a batch (folders and MCP payloads are untrusted).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_BATCH_FILES: usize = 500;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const MAX_BATCH_DEPTH: usize = 8;
 
 /// Shared Batch options for one run.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct Run<'a> {
     label: &'a str,
     steps: &'a [Value],
@@ -40,7 +40,7 @@ struct Run<'a> {
 }
 
 /// Play `commands` on each source file or data set.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 pub(super) fn action_batch(s: &mut Session, p: &Value) -> Result<Value> {
     use super::{absolute_path, may_write};
 
@@ -119,7 +119,7 @@ pub(super) fn action_batch(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// The `warning` of a Data Sets batch for which [`batch_overwrites_one_file`] holds.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 const ONE_FILE_WARNING: &str = "each data set saves over the same file, which keeps only the last data set";
 
 /// Whether an `action.batch` with params `p` plays on data sets of the open document in `s` and
@@ -198,7 +198,7 @@ fn retargeting_save(c: &Value, redirected: bool) -> bool {
     format_ok && (redirected || path.is_some())
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn batch_folder(s: &mut Session, cmd: &str, p: &Value, override_open: bool, run: &Run<'_>) -> Result<Value> {
     use super::{absolute_path, may_read};
 
@@ -248,7 +248,7 @@ fn batch_folder(s: &mut Session, cmd: &str, p: &Value, override_open: bool, run:
     Ok(json!({"processed": processed, "count": processed.len(), "failed": failed, "stopped": false}))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn batch_datasets(s: &mut Session, cmd: &str, run: &Run<'_>) -> Result<Value> {
     let st = s.doc()?;
     let names: Vec<String> = st.doc.variables.datasets.iter().map(|d| d.name.clone()).collect();
@@ -295,7 +295,7 @@ fn batch_datasets(s: &mut Session, cmd: &str, run: &Run<'_>) -> Result<Value> {
 /// spaces and with `-` after a Windows device name ([`super::screens::name_without_device`]), and
 /// "file" when nothing is left. Other characters stay, so `a\b` and `a:b` keep their names on Linux
 /// and macOS.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn source_stem(stem: &str) -> String {
     let stem = super::screens::name_without_device(stem);
     if stem.is_empty() { "file".to_string() } else { stem }
@@ -303,7 +303,7 @@ fn source_stem(stem: &str) -> String {
 
 /// The names in lower case of the files and folders that a source with the stem `stem` writes
 /// into the destination folder ([`dataset_output_paths`]), artboard files included.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn output_names(folder: Option<&str>, stem: &str, outputs: &[DatasetOutput], doc: &vectorcraft_doc::Document) -> Vec<String> {
     dataset_output_paths(folder, stem, outputs, doc)
         .iter()
@@ -313,7 +313,7 @@ fn output_names(folder: Option<&str>, stem: &str, outputs: &[DatasetOutput], doc
 
 /// When the file at `path` is inside `folder`: the name in lower case of the file, when it is
 /// directly inside, or of the subfolder of `folder` that holds it, and whether it is the file's own.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn name_in_folder(path: &str, folder: Option<&str>) -> Option<(String, bool)> {
     let folder = std::fs::canonicalize(folder?).ok()?;
     let path = std::fs::canonicalize(path).ok()?;
@@ -327,13 +327,13 @@ fn name_in_folder(path: &str, folder: Option<&str>) -> Option<(String, bool)> {
 /// or folder an earlier source wrote (`a.svg` writes the file `a.svg`, so the Export for Screens
 /// folder of `a.svg.svg` is `a.svg-2`) or a name in `written` from the start (the source files and
 /// subfolders in the destination folder) other than its own file's. Names are compared without case.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct StemPicker {
     stems: std::collections::HashSet<String>,
     written: std::collections::HashSet<String>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 impl StemPicker {
     /// `names` gives the names in lower case of what a stem writes; `own` is the source's own name.
     fn pick(&mut self, base: &str, names: impl Fn(&str) -> Vec<String>, own: Option<&str>) -> String {
@@ -355,7 +355,7 @@ impl StemPicker {
 
 /// Drop the `document.open` steps when `drop_open` (the batch opens each source file itself) → the
 /// steps that stay, and the index of each in `cmds`.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn filter_steps(cmds: &[Value], drop_open: bool) -> (Vec<Value>, Vec<usize>) {
     cmds.iter()
         .enumerate()
@@ -369,7 +369,7 @@ fn filter_steps(cmds: &[Value], drop_open: bool) -> (Vec<Value>, Vec<usize>) {
 /// steps the batch skipped (`places` gives the index there of each step of `run`):
 /// ``action step 3 (`object.move`) failed: …``. Any other error, such as one about the whole batch,
 /// stays as it is.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn play_steps(s: &mut Session, run: &Run<'_>, places: &[usize], commands: Vec<Value>) -> Result<Value> {
     s.execute("command.batch", &json!({"label": run.label, "commands": commands})).map_err(|e| {
         let text = e.to_string();
@@ -396,7 +396,7 @@ pub(crate) fn action_step(index: usize, id: &str, reason: &str) -> String {
 
 /// The step number, command id and reason in the error `command.batch` gives when one of its steps
 /// fails (``batch step 2 (`object.move`) failed: …``); none for any other error.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn batch_step_failure(e: &str) -> Option<(usize, &str, &str)> {
     let rest = e.strip_prefix("batch step ")?;
     let digits = rest.find(|c: char| !c.is_ascii_digit())?;
@@ -405,7 +405,7 @@ fn batch_step_failure(e: &str) -> Option<(usize, &str, &str)> {
     Some((n, id, reason))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn process_one_file(
     s: &mut Session,
     run: &Run<'_>,
@@ -423,7 +423,7 @@ fn process_one_file(
     Ok(json!({"path": path, "result": batch}))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn process_one_dataset(s: &mut Session, run: &Run<'_>, places: &[usize], name: &str, stem: &str) -> Result<Value> {
     s.execute("dataset.select", &json!({"name": name}))?;
     let rewritten = rewrite_paths(run.steps, run.override_save, run.override_export, run.dest_folder, stem, "vectorcraft");
@@ -433,7 +433,7 @@ fn process_one_dataset(s: &mut Session, run: &Run<'_>, places: &[usize], name: &
     Ok(json!({"dataset": name, "result": batch}))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn finish_destination(s: &mut Session, run: &Run<'_>, stem: &str, ext: &str, source_path: &str, close: bool) -> Result<()> {
     match run.destination {
         "none" => Ok(()),
@@ -467,7 +467,7 @@ fn finish_destination(s: &mut Session, run: &Run<'_>, stem: &str, ext: &str, sou
 /// Builds the three data set naming forms, replaces unsafe name characters, and adds `-2`, `-3`
 /// suffixes when a stem was used earlier or its output already exists in a folder the batch may
 /// read and write.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dataset_stems(names: &[String], doc_stem: &str, naming: &str, run: &Run<'_>, doc: &vectorcraft_doc::Document) -> Result<Vec<String>> {
     use super::screens::{file_part, safe_file_name};
 
@@ -516,7 +516,7 @@ fn dataset_stems(names: &[String], doc_stem: &str, naming: &str, run: &Run<'_>, 
     Ok(stems)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 struct DatasetOutput {
     ext: String,
     artboards: bool,
@@ -530,7 +530,7 @@ struct DatasetOutput {
 /// saves and SVG, SVGZ, EPS, raster, DXF, EMF, WMF and AI exports. An Export for Screens or Export
 /// Assets step reserves the folder `{stem}` ([`rewrite_paths`]). A step without a format and the
 /// Folder destination write `default_ext` (`vectorcraft` when it is empty).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dataset_output_extensions(run: &Run<'_>, doc: &vectorcraft_doc::Document, default_ext: &str) -> Vec<DatasetOutput> {
     let default_ext = if default_ext.is_empty() { "vectorcraft" } else { default_ext };
     let mut outputs = Vec::new();
@@ -590,7 +590,7 @@ fn dataset_output_extensions(run: &Run<'_>, doc: &vectorcraft_doc::Document, def
     outputs
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dataset_output_exists(folder: Option<&str>, stem: &str, outputs: &[DatasetOutput], doc: &vectorcraft_doc::Document) -> bool {
     let Some(folder) = folder else { return false };
     if super::may_read(folder).is_err() || super::may_write(folder).is_err() {
@@ -602,7 +602,7 @@ fn dataset_output_exists(folder: Option<&str>, stem: &str, outputs: &[DatasetOut
     })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn dataset_output_paths(folder: Option<&str>, stem: &str, outputs: &[DatasetOutput], doc: &vectorcraft_doc::Document) -> Vec<std::path::PathBuf> {
     let Some(folder) = folder else { return Vec::new() };
     let boards: Vec<_> = (0..doc.artboards.len()).collect();
@@ -630,13 +630,13 @@ fn dataset_output_paths(folder: Option<&str>, stem: &str, outputs: &[DatasetOutp
 }
 
 /// Returns whether an extension is safe to use in an output file name.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn safe_extension(ext: &str) -> bool {
     !ext.is_empty() && !ext.contains(['/', '\\', ':']) && !ext.contains("..")
 }
 
 /// Returns a path inside the destination folder for a safe stem and extension.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn output_path(folder: &str, stem: &str, ext: &str) -> Option<std::path::PathBuf> {
     use std::path::Path;
     if stem.is_empty() || matches!(stem, "." | "..") || stem.contains(std::path::is_separator) || !safe_extension(ext) {
@@ -652,7 +652,7 @@ fn output_path(folder: &str, stem: &str, ext: &str) -> Option<std::path::PathBuf
 
 /// Returns the folder `stem` directly inside the destination folder, where an Export for Screens or
 /// Export Assets step writes, for a safe stem.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn output_folder(folder: &str, stem: &str) -> Option<std::path::PathBuf> {
     use std::path::Path;
     if stem.is_empty() || matches!(stem, "." | "..") || stem.contains(std::path::is_separator) {
@@ -664,7 +664,7 @@ fn output_folder(folder: &str, stem: &str) -> Option<std::path::PathBuf> {
 
 /// Save when the extension is a Save format; otherwise export (PNG, JPEG…).
 /// `as_copy`: `file.saveCopy` so the open document keeps its path (data-set batches).
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn write_result(s: &mut Session, path: &str, ext: &str, as_copy: bool) -> Result<()> {
     use super::SAVE_FORMATS;
     let id = if ext == "drawcraft" { "vectorcraft" } else { ext };
@@ -681,7 +681,7 @@ fn write_result(s: &mut Session, path: &str, ext: &str, as_copy: bool) -> Result
 /// extension of the step's `format` ([`format_extension`]), else `default_ext`. Export for Screens
 /// and Export Assets steps get `dest_folder/{stem}` as their `folder`, one folder for each source
 /// file or data set, and name the files in it themselves.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn rewrite_paths(
     steps: &[Value],
     override_save: bool,
@@ -732,7 +732,7 @@ fn rewrite_paths(
 /// the dot, when it is one of the format's (`SVG` → `svg`, `.JPEG` → `jpeg`), else the format's
 /// first (`png8` → `png`, `template` → `vctemplate`). An unknown format (`xyz`) keeps its spelling,
 /// and the step fails with its command's error.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn format_extension(format: &str) -> String {
     let written = format.trim_start_matches('.').to_ascii_lowercase();
     match super::format(format) {
@@ -743,7 +743,7 @@ fn format_extension(format: &str) -> String {
 }
 
 /// Readable files under `folder` (and optionally its subfolders), capped.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn collect_files(folder: &str, include_subdirs: bool, depth: usize) -> Result<Vec<String>> {
     use std::path::PathBuf;
 
@@ -785,7 +785,7 @@ fn collect_files(folder: &str, include_subdirs: bool, depth: usize) -> Result<Ve
     Ok(files)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn is_openable(path: &str) -> bool {
     use super::{FORMATS, extension, open_extensions};
     let ext = extension(path);
@@ -796,7 +796,7 @@ fn is_openable(path: &str) -> bool {
 }
 
 #[cfg(test)]
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 mod tests {
     use super::*;
     use serde_json::json;

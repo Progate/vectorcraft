@@ -68,7 +68,7 @@ fn the_steps_of_a_nested_batch_are_not_checked() {
 
 /// An `action.batch` with a step that has such a key fails before it opens a source file or runs
 /// a step.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn execute_refuses_an_action_batch_step_with_a_key_its_command_does_not_name() {
     let dir = std::env::temp_dir().join(format!("vc-param-keys-action-batch-{}", std::process::id()));

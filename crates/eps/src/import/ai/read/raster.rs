@@ -66,7 +66,7 @@ pub(crate) fn with_image_limits<T>(target: u64, pixels: u64, bytes: u64, f: impl
 /// known): a thirty-second of it, from 2^26 to 2^28 pixels (an RGBA decode of at most 1 GiB); on the
 /// web, a quarter of the largest image the renderer decodes, at most 2^27.
 fn target(memory: Option<u64>) -> u64 {
-    if cfg!(target_arch = "wasm32") {
+    if cfg!(all(target_arch = "wasm32", target_os = "unknown")) {
         (1u64 << 27).min(vectorcraft_doc::MAX_RASTER_ALLOC / 4)
     } else {
         memory.map_or(1 << 26, |m| (m / 32).clamp(1 << 26, 1 << 28))

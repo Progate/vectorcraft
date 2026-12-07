@@ -37,7 +37,7 @@ pub const UI_FIELDS: &[(&str, &str, &str)] = &[
 
 /// Whether User Interface shows VectorCraft Title Bar on Every Desktop (`appTitleBar`): Linux and the
 /// BSDs, where the desktop may draw the window's frame. macOS and Windows never read it.
-const APP_TITLE_BAR_SHOWN: bool = cfg!(not(any(target_arch = "wasm32", target_os = "macos", target_os = "windows")));
+const APP_TITLE_BAR_SHOWN: bool = cfg!(not(any(all(target_arch = "wasm32", target_os = "unknown"), target_os = "macos", target_os = "windows")));
 
 /// The open Preferences window: the framework's page state, the draft being edited and the dialogs it opened.
 pub struct PrefsWindow {
@@ -179,9 +179,9 @@ impl PrefsWindow {
 /// The English names of the window's pages: the preference categories, then AI Integrations where agents may use the
 /// window (the desktop app with preferences).
 fn categories(app: &VectorcraftApp) -> impl Iterator<Item = &'static str> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     let agents = app.agents.is_some().then_some(crate::agents::PAGE_TITLE);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     let agents = {
         let _ = app;
         None
@@ -191,9 +191,9 @@ fn categories(app: &VectorcraftApp) -> impl Iterator<Item = &'static str> {
 
 /// The agent settings as the AI Integrations page edits them; `None` where the window has no such page.
 fn agent_settings(app: &VectorcraftApp) -> Option<Value> {
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     return crate::agents::draft_value(app);
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
     {
         let _ = app;
         None

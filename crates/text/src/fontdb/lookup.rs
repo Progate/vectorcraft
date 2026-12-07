@@ -1,16 +1,16 @@
 use craft::font_catalog::{FaceInfo, Match, Source};
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::MetadataProvider;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::PathBuf;
 use super::build::{instanced, style_distance, style_italic, style_weight};
 use super::face::{FALLBACK_FAMILY, FontFace, MAX_LIVE_INSTANCES, Variation, VariationAxis};
 use super::glyph_pen::{FlipPen, svg_drawn};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::names::SYSTEM_FALLBACKS;
 use super::names::{norm, norm_chars, script_families};
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 use super::scan::{enumerate_faces, file_face_names, font_files};
 use super::traits::{Alias, FontMatch, FontTraits, regular_rank};
 use super::{Arc, BezPath, CANONICAL_CACHE_MAX, Color, ColourContent, FontDb, GlyphImage, NEXT_ID, OUTLINE_CACHE_MAX, Ordering};
@@ -66,12 +66,12 @@ impl FontDb {
     /// installed, and on wasm.
     // PLAN: decision q358 C reads these from the catalog's scan records. `FaceInfo::family_class` and `panose` give the class's OS/2 inputs, but not the names, Unicode ranges and Thai characters `FontTraits::of` (traits.rs) also reads, nor the x-height, cap height, average width and italic angle of `FontLikeness`; once the records carry those, this reads `FaceInfo` and the file read goes.
     fn installed_traits(&self, family: &str) -> Option<FontTraits> {
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         {
             let _ = family;
             None
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let faces = self.catalog().styles(family);
             let off = |f: &craft::font_catalog::FaceInfo| (f.italic, (f.weight - 400.0).abs());
@@ -316,7 +316,7 @@ impl FontDb {
     /// Load the files of the installed `family`, every cataloged version of its faces included,
     /// adding all their faces at once ([`Self::add_fonts`]). Returns whether the family is loaded now: by this call, or by another
     /// thread meanwhile.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn load_cataloged(&self, family: &str) -> bool {
         let catalog = self.catalog();
         let faces = catalog.styles(family);
@@ -345,7 +345,7 @@ impl FontDb {
         // The family, or this style of it, is installed but not loaded yet. Looked for again
         // whether or not this call loaded it: another thread may have just done so (then this
         // load adds nothing, but the face is there).
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if found.is_none() || self.is_cataloged(family, style) {
             self.load_cataloged(family);
             if let Some(f) = self.find(family, style) {
@@ -390,19 +390,19 @@ impl FontDb {
     /// Load the installed files of `family` once (other versions of faces already loaded from
     /// elsewhere); a no-op on wasm, where no fonts are installed.
     fn load_family_files(&self, family: &str) {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         {
             let key = family.to_ascii_lowercase();
             if self.version_scanned.write().unwrap_or_else(|e| e.into_inner()).insert(key) {
                 self.load_cataloged(family);
             }
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
         let _ = family;
     }
 
     /// Is `style` of `family` among the installed fonts?
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn is_cataloged(&self, family: &str, style: &str) -> bool {
         let ns = norm(style);
         self.catalog().styles(family).iter().any(|f| norm(&f.style) == ns)
@@ -590,7 +590,7 @@ impl FontDb {
         if let Some(f) = self.family_fallback(c, exclude, prefer, weight, italic) {
             return Some(f);
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if self.load_families(c, prefer)
             && let Some(f) = self.family_fallback(c, exclude, prefer, weight, italic)
         {
@@ -599,7 +599,7 @@ impl FontDb {
         if let Some(f) = self.loaded_fallback(c, exclude, weight, italic) {
             return Some(f);
         }
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         self.system_fallback(c);
         // Another lookup may have loaded the face while this one searched. Loading no new
         // faces does not mean no face covers the character (as with `face`'s catalog lookup).
@@ -627,7 +627,7 @@ impl FontDb {
 
     /// Load the first of the installed `families` not loaded yet that covers `c` (with system
     /// fallback on). Returns whether one was loaded.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn load_families(&self, c: char, families: &[&str]) -> bool {
         if families.is_empty() || !self.sys.lock().unwrap_or_else(|e| e.into_inner()).enabled {
             return false;
@@ -657,7 +657,7 @@ impl FontDb {
 
     /// Load a system font covering `c` (preferred fallback families first, then any cataloged
     /// file under 40 MB). Returns true if one was loaded. Misses are remembered.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     pub(super) fn system_fallback(&self, c: char) -> bool {
         if c.is_control() || c.is_whitespace() {
             return false;

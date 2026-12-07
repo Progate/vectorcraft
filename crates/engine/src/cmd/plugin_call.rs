@@ -987,7 +987,7 @@ mod tests {
 
     /// A call reads no file even when a param the checks above don't know carries its path: the
     /// command runs with no file readable. Run as an ordinary request, the same texture loads.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     #[test]
     fn a_confined_call_reads_no_file() {
         use serde_json::json;

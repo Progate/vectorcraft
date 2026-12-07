@@ -1012,7 +1012,7 @@ fn export_all_open_documents_keeps_every_page_and_artboard() {
 }
 
 /// A 24×24 white PNG with a dark (or red) square in it.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 fn png(path: &Path, dark: bool) {
     let mut img = image::RgbaImage::from_pixel(24, 24, image::Rgba([255, 255, 255, 255]));
     for y in 6..18 {
@@ -1026,7 +1026,7 @@ fn png(path: &Path, dark: bool) {
 /// #4921: each image of the folder is traced and saved under its own name; a file that isn't an
 /// image is left alone, one that can't be read is reported, and every document the batch opened
 /// is closed again, the active one staying active.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_trace_folder_traces_and_saves_each_image() {
     const C: &str = "addon.document.batchTraceFolder";
@@ -1069,7 +1069,7 @@ fn batch_trace_folder_traces_and_saves_each_image() {
 
 /// A layered PSD is traced as its merged image: a white layer under a black square gives the
 /// square's shape, not a trace of the white layer alone.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_trace_folder_traces_a_layered_psd_as_its_merged_image() {
     const C: &str = "addon.document.batchTraceFolder";
@@ -1096,7 +1096,7 @@ fn batch_trace_folder_traces_a_layered_psd_as_its_merged_image() {
 }
 
 /// Batch Trace Folder rejects optional values with the wrong type before opening images.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_trace_folder_rejects_wrong_typed_options() {
     const C: &str = "addon.document.batchTraceFolder";
@@ -1125,7 +1125,7 @@ fn batch_trace_folder_rejects_wrong_typed_options() {
 }
 
 /// A folder too big to list in full is refused rather than traced in part.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn batch_trace_folder_refuses_a_folder_it_cannot_list_in_full() {
     let dir = folder("batch-trace-big");

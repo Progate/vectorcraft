@@ -382,7 +382,7 @@ fn convert_and_run_write_ait_templates() {
 /// A DWG drawing opens through a worker copy of the program, so a damaged one ends in an error from
 /// `info`, never in a crash. craft-dwg reads and writes DWG everywhere but wasm32 and FreeBSD on
 /// aarch64.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn info_reads_a_dwg_and_a_damaged_one_is_an_error_not_a_crash() {
     let dxf = tmp("plan.dxf");
@@ -424,7 +424,7 @@ fn info_reads_a_dwg_and_a_damaged_one_is_an_error_not_a_crash() {
 /// A DWG worker started with a deadline (as `thumbnail` starts one) exits with code 1 once the
 /// deadline passes, even while it still waits for its drawing, and at once when it has already
 /// passed, so `thumbnail`'s exit leaves no conversion running.
-#[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
+#[cfg(not(any(all(target_arch = "wasm32", target_os = "unknown"), all(target_os = "freebsd", target_arch = "aarch64"))))]
 #[test]
 fn a_dwg_worker_with_a_time_limit_exits_when_the_time_is_up() {
     let now = std::time::SystemTime::now();

@@ -1089,7 +1089,7 @@ impl SaveJob {
         // the first file is written. A refused file, or a folder at a file's path, is not handed to
         // `write`, so a writer that does not check the file access writes none of the files; the
         // error is the file access's own refusal, as the writers that check it give.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if files.len() > 1 {
             if let Some(refused) = files.iter().find_map(|(p, _)| {
                 super::access::may_write_file(p).err().map(|e| if self.redact_paths { super::access::naming_in_error(e, p) } else { e })
@@ -1099,7 +1099,7 @@ impl SaveJob {
             super::export_names::distinct_write_targets(files.iter().map(|(p, _)| p.as_str()))?;
         }
         // An existing destination that is a read-only file is refused before any file is written too.
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         if files.len() > 1 {
             for (p, _) in &files {
                 if std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().readonly()) {

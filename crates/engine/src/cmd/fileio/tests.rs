@@ -1056,7 +1056,7 @@ fn a_save_canceled_after_its_first_file_writes_them_all() {
 
 /// A save that writes several files, through a writer that does not check the file access in
 /// force, writes none of them when that access refuses one: the save refuses it itself.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn a_save_of_several_files_refused_by_the_file_access_writes_none_through_any_writer() {
     let d = tmp_dir("refused-files");

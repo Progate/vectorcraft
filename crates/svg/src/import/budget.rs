@@ -588,7 +588,7 @@ mod tests {
 
     #[test]
     fn the_element_limit_stays_below_where_usvg_stops() {
-        assert_eq!(MAX_SVG_ELEMENTS, if cfg!(target_arch = "wasm32") { 500_000 } else { 999_999 });
+        assert_eq!(MAX_SVG_ELEMENTS, if cfg!(all(target_arch = "wasm32", target_os = "unknown")) { 500_000 } else { 999_999 });
     }
 
     #[test]

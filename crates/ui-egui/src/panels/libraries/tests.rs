@@ -639,7 +639,7 @@ fn a_highlighted_library_becomes_current_only_once_it_is_chosen() {
 
 /// Export Library… writes the library's file under its name and Import Library… adds it back as a
 /// new library.
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
 #[test]
 fn libraries_are_exported_and_imported_from_the_panel_menu() {
     let dir = vectorcraft_testkit::temp_dir("libraries-panel");
